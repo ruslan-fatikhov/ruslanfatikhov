@@ -153,6 +153,8 @@
   background: rgba(0, 0, 0, 0.32);
   padding: 0;
   cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
 
 .collection-modal__sheet {
@@ -174,6 +176,10 @@
 
 .collection-modal.is-open .collection-modal__sheet {
   transform: translateY(0);
+}
+
+.collection-modal.is-open .collection-modal__backdrop {
+  opacity: 1;
 }
 
 

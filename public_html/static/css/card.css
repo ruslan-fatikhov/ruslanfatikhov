@@ -77,7 +77,7 @@
 
 
   .card__body{
-    padding: var(--space-3);
+    padding: var(--space-4);
     gap: var(--space-1);
   }
 }

@@ -2,7 +2,7 @@ window.MountainsPeaksLayer = (() => {
   let markers = [];
 
   function popupHtml(peak) {
-    const elevation = peak.elevation === null || peak.elevation === undefined ? "" : `<p>${Math.round(peak.elevation)} м</p>`;
+    const elevation = peak.elevation === null || peak.elevation === undefined ? "" : `<p>${Math.round(peak.elevation)} ${window.siteTranslations.labels.elevation_unit}</p>`;
     const date = peak.summitedAt ? `<p>${peak.summitedAt}</p>` : "";
     return `<div class="mountains__popup"><h2>${escapeHtml(peak.name)}</h2>${elevation}${date}</div>`;
   }

@@ -106,7 +106,7 @@
     clearTimeout(closeTimer);
     sheetTitle.textContent = preview.name;
     sheetCountry.textContent = preview.country;
-    renderMessage("Загружаем фотографии...");
+    renderMessage(window.siteTranslations.status.photos_loading);
     sheet.hidden = false;
     requestAnimationFrame(() => {
       sheet.dataset.open = "true";
@@ -125,7 +125,7 @@
       sheetCountry.textContent = city.country;
       renderGallery(city);
     } catch (error) {
-      renderMessage("Не удалось загрузить фотографии города.");
+      renderMessage(window.siteTranslations.errors.photos_failed);
     }
 
     return true;

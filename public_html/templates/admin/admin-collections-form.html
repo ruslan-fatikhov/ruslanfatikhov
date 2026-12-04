@@ -20,8 +20,13 @@
 
     <div class="admin-form__section">
       <label class="admin-form__field">
-        <span>Название коллекции</span>
-        <input type="text" data-collection-title value="{{ collection.title }}" required>
+        <span>Название RU</span>
+        <input type="text" data-collection-title-ru value="{{ collection.title_ru }}" required>
+      </label>
+
+      <label class="admin-form__field">
+        <span>Название EN</span>
+        <input type="text" data-collection-title-en value="{{ collection.title_en }}" required>
       </label>
 
       <label class="admin-form__field">
@@ -57,7 +62,8 @@
   const initialProperties = {{ collection['properties'] | tojson }};
   const form = document.querySelector('[data-collection-form]');
   const payloadInput = document.querySelector('[data-collection-payload]');
-  const titleInput = document.querySelector('[data-collection-title]');
+  const titleRuInput = document.querySelector('[data-collection-title-ru]');
+  const titleEnInput = document.querySelector('[data-collection-title-en]');
   const coverInput = document.querySelector('[data-collection-cover]');
   const addPropertyBtn = document.querySelector('[data-add-property]');
   const list = document.querySelector('[data-properties-list]');
@@ -144,7 +150,10 @@
 
   form.addEventListener('submit', () => {
     payloadInput.value = JSON.stringify({
-      title: titleInput.value,
+      title: {
+        ru: titleRuInput.value,
+        en: titleEnInput.value,
+      },
       cover_image: coverInput.value,
       properties: collectProperties(),
     });

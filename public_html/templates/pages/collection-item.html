@@ -24,7 +24,7 @@
       </div>
     </div>
 
-    <div class="gallery-viewer" data-gallery-viewer role="dialog" aria-modal="true" aria-label="Просмотр изображения" hidden>
+    <div class="gallery-viewer" data-gallery-viewer role="dialog" aria-modal="true" aria-label="{{ t.labels.view_image }}" hidden>
       <div class="gallery-viewer__overlay" data-gallery-close></div>
       <button class="gallery-viewer__close" data-gallery-close>✕</button>
       <button class="gallery-viewer__nav" data-gallery-prev>‹</button>
@@ -47,7 +47,7 @@
       {% endfor %}
     </div>
   {% else %}
-    <p>Для этого объекта дополнительные поля пока не заполнены.</p>
+    <p>{{ t.pages.item_fields_empty }}</p>
   {% endif %}
 </section>
 {% endblock %}

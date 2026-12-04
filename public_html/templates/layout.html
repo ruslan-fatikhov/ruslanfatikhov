@@ -89,6 +89,7 @@
   {% include "components/footer.html" %}
   {% endif %}
 
+  <script>window.siteTranslations = {{ t|tojson }};</script>
   <script src="{{ asset_url('js/theme.js') }}" defer></script>
   <script src="{{ asset_url('js/dialogs.js') }}" defer></script>
   <script src="{{ asset_url('js/language.js') }}" defer></script>

@@ -10,7 +10,14 @@
       "products": "Products",
       "collections": "Collections",
       "menu": "Меню",
-      "search": "Поиск"
+      "search": "Поиск",
+      "primary": "Основная навигация",
+      "home": "Главная",
+      "about": "Обо мне",
+      "mountains": "Горы",
+      "books": "Книги",
+      "projects": "Проекты",
+      "cv": "Резюме"
     },
     "buttons": {
       "show_more": "Показать ещё",
@@ -25,7 +32,22 @@
       "photos": "фото",
       "language": "Язык",
       "theme": "Тема",
-      "home": "На главную"
+      "home": "На главную",
+      "view_image": "Просмотр изображения",
+      "close_image": "Закрыть изображение",
+      "previous_image": "Предыдущее изображение",
+      "next_image": "Следующее изображение",
+      "photo": "Фото",
+      "favorite": "Избранное",
+      "search_query": "Введите запрос",
+      "search_articles": "Поиск по статьям",
+      "open_image": "Открыть изображение: {name}",
+      "peaks": "Вершин: {count}",
+      "routes": "Маршрутов: {count}",
+      "hide": "Скрыть",
+      "show": "Показать",
+      "fit_route": "К маршруту",
+      "elevation_unit": "м"
     },
     "theme": {
       "light": "Светлая",
@@ -33,14 +55,36 @@
     },
     "language": {
       "ru": "Рус",
-      "en": "Eng",
-      "tt": "Tat"
+      "en": "Eng"
     },
     "placeholders": {
       "search": "Поиск по статьям"
     },
     "errors": {
-      "not_found": "Страница не найдена"
+      "not_found": "Страница не найдена",
+      "map_failed": "Не удалось загрузить карту горной активности.",
+      "search_failed": "Не удалось загрузить поиск. Попробуйте ещё раз.",
+      "photos_failed": "Не удалось загрузить фотографии города."
+    },
+    "home": {
+      "role": "Дизайнер цифровых продуктов"
+    },
+    "pages": {
+      "books": "Книги",
+      "collections": "Коллекции",
+      "collections_empty": "Коллекции пока не добавлены",
+      "collections_hint": "Публичный каталог появится после наполнения через админку.",
+      "collection_empty": "В этой коллекции пока нет объектов",
+      "item_fields_empty": "Для этого объекта дополнительные поля пока не заполнены.",
+      "mountains": "Горы",
+      "mountains_description": "Покорённые вершины и сохранённые GPX-маршруты.",
+      "mountains_empty": "Пока нет сохранённых вершин или GPX-маршрутов.",
+      "map_loading": "Карта загружается.",
+      "map_deferred": "Карта загрузится при просмотре.",
+      "toc": "Навигация"
+    },
+    "status": {
+      "photos_loading": "Загружаем фотографии..."
     }
   },
   "en": {
@@ -54,7 +98,14 @@
       "products": "Products",
       "collections": "Collections",
       "menu": "Menu",
-      "search": "Search"
+      "search": "Search",
+      "primary": "Main navigation",
+      "home": "Home",
+      "about": "About me",
+      "mountains": "Mountains",
+      "books": "Books",
+      "projects": "Projects",
+      "cv": "CV"
     },
     "buttons": {
       "show_more": "Show more",
@@ -69,7 +120,22 @@
       "photos": "photos",
       "language": "Language",
       "theme": "Theme",
-      "home": "Back home"
+      "home": "Back home",
+      "view_image": "View image",
+      "close_image": "Close image",
+      "previous_image": "Previous image",
+      "next_image": "Next image",
+      "photo": "Photo",
+      "favorite": "Favorite",
+      "search_query": "Enter a query",
+      "search_articles": "Search articles",
+      "open_image": "Open image: {name}",
+      "peaks": "Peaks: {count}",
+      "routes": "Routes: {count}",
+      "hide": "Hide",
+      "show": "Show",
+      "fit_route": "Go to route",
+      "elevation_unit": "m"
     },
     "theme": {
       "light": "Light",
@@ -77,58 +143,36 @@
     },
     "language": {
       "ru": "Rus",
-      "en": "Eng",
-      "tt": "Tat"
+      "en": "Eng"
     },
     "placeholders": {
       "search": "Search articles"
     },
     "errors": {
-      "not_found": "Page not found"
-    }
-  },
-  "tt": {
-    "site": {
-      "title": "Ruslan Fatikhov",
-      "description": "Shakhsi sayt häm portfolio"
+      "not_found": "Page not found",
+      "map_failed": "Could not load the mountain activity map.",
+      "search_failed": "Could not load search. Please try again.",
+      "photos_failed": "Could not load city photos."
     },
-    "nav": {
-      "services": "Servislar",
-      "cities": "Cities",
-      "products": "Products",
+    "home": {
+      "role": "Digital product designer"
+    },
+    "pages": {
+      "books": "Books",
       "collections": "Collections",
-      "menu": "Menu",
-      "search": "Ezlau"
+      "collections_empty": "No collections yet",
+      "collections_hint": "The public catalogue will appear once collections are added.",
+      "collection_empty": "There are no items in this collection yet",
+      "item_fields_empty": "No additional details have been added for this item.",
+      "mountains": "Mountains",
+      "mountains_description": "Summited peaks and saved GPX routes.",
+      "mountains_empty": "No saved peaks or GPX routes yet.",
+      "map_loading": "Loading map.",
+      "map_deferred": "The map will load when viewed.",
+      "toc": "Contents"
     },
-    "buttons": {
-      "show_more": "Tagyn kürsät",
-      "close": "Yabu",
-      "download": "Yökläp alu",
-      "home": "Öygä"
-    },
-    "labels": {
-      "cities": "Shähärlär",
-      "list": "İsemlek",
-      "map": "Karta",
-      "photos": "foto",
-      "language": "Tel",
-      "theme": "Tema",
-      "home": "Öygä"
-    },
-    "theme": {
-      "light": "Yaktı",
-      "dark": "Kara"
-    },
-    "language": {
-      "ru": "Rus",
-      "en": "Eng",
-      "tt": "Tat"
-    },
-    "placeholders": {
-      "search": "Mäqälälär buyınça ezläü"
-    },
-    "errors": {
-      "not_found": "Bit tabılmadı"
+    "status": {
+      "photos_loading": "Loading photos..."
     }
   }
 }

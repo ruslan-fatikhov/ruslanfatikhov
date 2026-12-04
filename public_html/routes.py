@@ -28,10 +28,11 @@ CONTENT_DIR = BASE_DIR / "content"
 POSTS_DIR = CONTENT_DIR / "posts"
 PAGES_DIR = CONTENT_DIR / "pages"
 CITIES_DIR = BASE_DIR / "static" / "img" / "cities"
+BLOG_DIR = BASE_DIR / "static" / "img" / "blog"
 COLLECTIONS_DIR = BASE_DIR / "static" / "img" / "collections"
 GPX_ROUTES_DIR = DATA_DIR / "gpx_routes"
 MOUNTAIN_PEAKS_GPX_PATH = DATA_DIR / "mountain_peaks.gpx"
-SUPPORTED_LANGS = ("ru",)
+SUPPORTED_LANGS = ("ru", "en")
 COLLECTION_LABEL_LANGS = ("ru", "en")
 SITE_VERSION = "1.1.9"
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
@@ -176,9 +177,20 @@ def resolve_cover(slug, meta):
         return image
     if not slug:
         return ""
-    image_path = f"/static/img/blog/{slug}/cover.jpg"
-    image_file = BASE_DIR / "static" / "img" / "blog" / slug / "cover.jpg"
-    return f"{image_path}?v={SITE_VERSION}" if image_file.exists() else ""
+    image_file = get_post_cover_file(slug)
+    if not image_file:
+        return ""
+    image_path = image_file.relative_to(BASE_DIR / "static").as_posix()
+    return f"/static/{image_path}?v={SITE_VERSION}"
+
+
+def get_post_cover_file(slug):
+    post_dir = BLOG_DIR / slug
+    for extension in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+        path = post_dir / f"cover{extension}"
+        if path.exists():
+            return path
+    return None
 
 
 def find_content_file(base_path, lang):
@@ -734,12 +746,10 @@ def parse_feed_form(form):
         headline = {
             "ru": form.get(f"headline_ru-{index}", ""),
             "en": form.get(f"headline_en-{index}", ""),
-            "tt": form.get(f"headline_tt-{index}", ""),
         }
         subline = {
             "ru": form.get(f"subline_ru-{index}", ""),
             "en": form.get(f"subline_en-{index}", ""),
-            "tt": form.get(f"subline_tt-{index}", ""),
         }
         if not slug and not any(value.strip() for value in headline.values()) and not any(value.strip() for value in subline.values()):
             continue
@@ -753,6 +763,51 @@ def parse_feed_form(form):
             }
         )
     return normalize_feed_rows(rows)
+
+
+def save_uploaded_post_cover(upload, slug):
+    if not upload or not upload.filename:
+        return ""
+    original_name = secure_filename(upload.filename)
+    extension = Path(original_name).suffix.lower()
+    raw = validate_image(upload, extension)
+    post_dir = BLOG_DIR / slug
+    post_dir.mkdir(parents=True, exist_ok=True)
+    destination = post_dir / f"cover{extension}"
+    paths = [destination]
+    try:
+        for old_extension in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+            old_path = post_dir / f"cover{old_extension}"
+            if old_path != destination:
+                old_path.unlink(missing_ok=True)
+        with destination.open("wb") as handle:
+            handle.write(raw)
+        static_dir = (BASE_DIR / "static").resolve()
+        resolved = destination.resolve()
+        if resolved.is_relative_to(static_dir):
+            relative = resolved.relative_to(static_dir).as_posix()
+            prepared = prepare_thumbnail(relative, size=(960, 480))
+            if prepared != relative:
+                paths.append(BASE_DIR / "static" / prepared)
+    except Exception:
+        for path in paths:
+            path.unlink(missing_ok=True)
+        raise
+    if has_request_context():
+        g.setdefault("uploaded_paths", []).extend(paths)
+    return destination.name
+
+
+def save_uploaded_post_covers(files, rows):
+    slugs_by_index = {str(index): row["slug"] for index, row in enumerate(rows)}
+    for field_name, upload in files.items():
+        if not field_name.startswith("cover-") or not upload or not upload.filename:
+            continue
+        index = field_name.removeprefix("cover-")
+        slug = slugs_by_index.get(index)
+        if not slug:
+            raise ValueError("Обложка привязана к неизвестному проекту")
+        save_uploaded_post_cover(upload, slug)
 
 
 def get_feed_slugs():
@@ -868,17 +923,18 @@ def build_feed_items(feed, lang, sort_by_date=True):
     items = []
     for item in feed:
         headline = item["headline"].get(lang, item["headline"].get("ru"))
-        image_path = f"/static/img/blog/{item['slug']}/cover.jpg?v={SITE_VERSION}"
-        image_file = BASE_DIR / "static" / "img" / "blog" / item["slug"] / "cover.jpg"
-        card_path = thumbnail_path(f"img/blog/{item['slug']}/cover.jpg", size=(960, 480))
+        image_file = get_post_cover_file(item["slug"])
+        cover_relative = image_file.relative_to(BASE_DIR / "static").as_posix() if image_file else ""
+        image_path = f"/static/{cover_relative}?v={SITE_VERSION}" if cover_relative else ""
+        card_path = thumbnail_path(cover_relative, size=(960, 480)) if cover_relative else ""
         items.append(
             {
                 "slug": item["slug"],
                 "headline": headline,
                 "date": format_date(item["date"]),
                 "subline": item["subline"].get(lang, item["subline"].get("ru")),
-                "image": image_path if image_file.exists() else "",
-                "card_image": f"/static/{card_path}?v={SITE_VERSION}" if image_file.exists() else "",
+                "image": image_path,
+                "card_image": f"/static/{card_path}?v={SITE_VERSION}" if card_path else "",
             }
         )
     if sort_by_date:
@@ -1135,6 +1191,22 @@ def collection_property_label(prop, lang="ru"):
     return str(label or "").strip()
 
 
+def normalize_collection_title(value):
+    if isinstance(value, dict):
+        titles = {lang: str(value.get(lang, "")).strip() for lang in COLLECTION_LABEL_LANGS}
+    else:
+        text = str(value or "").strip()
+        titles = {lang: text for lang in COLLECTION_LABEL_LANGS}
+    return titles
+
+
+def collection_title_text(collection_or_title, lang="ru"):
+    title = collection_or_title.get("title", "") if isinstance(collection_or_title, dict) else collection_or_title
+    if isinstance(title, dict):
+        return str(title.get(lang) or title.get("ru") or title.get("en") or "").strip()
+    return str(title or "").strip()
+
+
 def make_unique_slug(base, used_slugs, fallback_prefix):
     raw = slugify_value(base)
     slug = raw or fallback_prefix
@@ -1265,8 +1337,8 @@ def legacy_collection_from_row(row, index):
         }
 
     legacy_row = {
-        "id": row.get("id") or slugify_value(row.get("title", "")) or f"collection-{index}",
-        "title": str(row.get("title", "")).strip() or f"Collection {index}",
+        "id": row.get("id") or slugify_value(collection_title_text(row, "ru")) or f"collection-{index}",
+        "title": normalize_collection_title(row.get("title") or f"Collection {index}"),
         "cover_image": row.get("cover_image") or row.get("cover") or "",
         "properties": row.get("properties") if isinstance(row.get("properties"), list) else [],
         "items": row.get("items") if isinstance(row.get("items"), list) else [],
@@ -1329,11 +1401,15 @@ def normalize_collection_record(row, index, used_ids):
     if not isinstance(row, dict):
         raise ValueError(f"Коллекция {index}: некорректный формат")
 
-    title = str(row.get("title", "")).strip()
-    if not title:
-        raise ValueError(f"Коллекция {index}: заполните название")
+    title = normalize_collection_title(row.get("title", ""))
+    title_ru = title.get("ru", "")
+    title_en = title.get("en", "")
+    if not title_ru:
+        raise ValueError(f"Коллекция {index}: заполните название на русском")
+    if not title_en:
+        raise ValueError(f"Коллекция {index}: заполните название на английском")
 
-    collection_id = make_unique_slug(row.get("id") or title, used_ids, f"collection-{index}")
+    collection_id = make_unique_slug(row.get("id") or title_ru or title_en, used_ids, f"collection-{index}")
     properties = normalize_collection_property_rows(row.get("properties", []))
     items = normalize_collection_item_rows(row.get("items", []), properties, row.get("items", []))
     meta = {
@@ -1394,7 +1470,7 @@ def get_collection_item_or_404(collection, item_id):
     return item
 
 
-def collection_list_view(collections_data):
+def collection_list_view(collections_data, lang="ru"):
     items = []
     for item in collections_data:
         cover_image = normalize_collection_cover(item.get("cover_image", ""))
@@ -1416,7 +1492,7 @@ def collection_list_view(collections_data):
         items.append(
             {
                 "id": item["id"],
-                "title": item.get("title", ""),
+                "title": collection_title_text(item, lang),
                 "cover_path": collection_cover_asset_path(cover_image),
                 "preview_images": preview_images,
                 "properties_count": len(item.get("properties", [])),
@@ -1436,7 +1512,9 @@ def collection_detail_view(collection, lang="ru"):
 
     return {
         "id": collection["id"],
-        "title": collection.get("title", ""),
+        "title": collection_title_text(collection, lang),
+        "title_ru": collection_title_text(collection, "ru"),
+        "title_en": collection_title_text(collection, "en"),
         "cover_path": collection_cover_asset_path(cover_image),
         "properties": [
             {
@@ -1473,7 +1551,9 @@ def build_collection_form_state(collection=None):
     if collection:
         return {
             "id": collection["id"],
-            "title": collection.get("title", ""),
+            "title": collection_title_text(collection, "ru"),
+            "title_ru": collection_title_text(collection, "ru"),
+            "title_en": collection_title_text(collection, "en"),
             "cover_image": normalize_collection_cover(collection.get("cover_image", "")),
             "properties": [
                 {
@@ -1484,7 +1564,7 @@ def build_collection_form_state(collection=None):
                 for prop in collection.get("properties", [])
             ],
         }
-    return {"id": "", "title": "", "cover_image": "", "properties": []}
+    return {"id": "", "title": "", "title_ru": "", "title_en": "", "cover_image": "", "properties": []}
 
 
 def build_collection_item_form_state(collection, item=None):
@@ -1508,9 +1588,11 @@ def parse_collection_form_payload(payload, current_collection=None):
     if not isinstance(data, dict):
         raise ValueError("Некорректный формат данных коллекции")
 
-    title = str(data.get("title", "")).strip()
-    if not title:
-        raise ValueError("Название коллекции обязательно")
+    title = normalize_collection_title(data.get("title", ""))
+    if not title.get("ru"):
+        raise ValueError("Название коллекции на русском обязательно")
+    if not title.get("en"):
+        raise ValueError("Название коллекции на English обязательно")
 
     return {
         "id": current_collection["id"] if current_collection else "",
@@ -1573,7 +1655,7 @@ def upsert_collection(collections_data, collection_payload, current_collection_i
     if current_collection_id:
         collection_id = current_collection_id
     else:
-        collection_id = make_unique_slug(collection_payload.get("title", ""), used_ids, "collection")
+        collection_id = make_unique_slug(collection_title_text(collection_payload, "ru"), used_ids, "collection")
 
     record = {
         "id": collection_id,
@@ -1861,7 +1943,9 @@ def register_routes(app):
         if request.method == "POST":
             try:
                 rows = parse_feed_form(request.form)
+                save_uploaded_post_covers(request.files, rows)
                 save_json("feed.json", rows)
+                g.uploads_committed = True
                 return redirect(url_for("admin_feed", saved=1))
             except (ValueError, TypeError) as exc:
                 error = str(exc)
@@ -2145,7 +2229,7 @@ def register_routes(app):
             title="Коллекции",
             description="Управление коллекциями",
             robots="noindex,nofollow",
-            collections=collection_list_view(get_collection_list()),
+            collections=collection_list_view(get_collection_list(), lang=lang),
             message=request.args.get("message", ""),
             breadcrumbs=[
                 {"name": translations[lang]["site"]["title"], "url": "/"},
@@ -2177,9 +2261,12 @@ def register_routes(app):
                 try:
                     parsed = json.loads(payload)
                     if isinstance(parsed, dict):
+                        parsed_title = normalize_collection_title(parsed.get("title", ""))
                         form_state = {
                             "id": "",
-                            "title": str(parsed.get("title", "")).strip(),
+                            "title": parsed_title,
+                            "title_ru": parsed_title.get("ru", ""),
+                            "title_en": parsed_title.get("en", ""),
                             "cover_image": normalize_collection_cover(parsed.get("cover_image", "")),
                             "properties": parsed.get("properties", []),
                         }
@@ -2229,9 +2316,12 @@ def register_routes(app):
                 try:
                     parsed = json.loads(payload)
                     if isinstance(parsed, dict):
+                        parsed_title = normalize_collection_title(parsed.get("title", ""))
                         form_state = {
                             "id": collection_id,
-                            "title": str(parsed.get("title", "")).strip(),
+                            "title": parsed_title,
+                            "title_ru": parsed_title.get("ru", ""),
+                            "title_en": parsed_title.get("en", ""),
                             "cover_image": normalize_collection_cover(parsed.get("cover_image", "")),
                             "properties": parsed.get("properties", []),
                         }
@@ -2242,7 +2332,7 @@ def register_routes(app):
             "admin/admin-collections-form.html",
             t=translations[lang],
             lang=lang,
-            title=f"Редактировать {collection['title']}",
+            title=f"Редактировать {collection_title_text(collection, lang)}",
             description="Редактирование коллекции",
             robots="noindex,nofollow",
             collection=form_state,
@@ -2252,7 +2342,7 @@ def register_routes(app):
                 {"name": translations[lang]["site"]["title"], "url": "/"},
                 {"name": "Админка", "url": "/admin"},
                 {"name": "Collections", "url": "/admin/collections"},
-                {"name": collection["title"], "url": f"/admin/collections/{collection_id}"},
+                {"name": collection_title_text(collection, lang), "url": f"/admin/collections/{collection_id}"},
                 {"name": "Редактирование", "url": f"/admin/collections/{collection_id}/edit"},
             ],
         )
@@ -2269,7 +2359,7 @@ def register_routes(app):
             "admin/admin-collection-detail.html",
             t=translations[lang],
             lang=lang,
-            title=collection["title"],
+            title=collection_title_text(collection, lang),
             description="Управление коллекцией",
             robots="noindex,nofollow",
             collection=collection_detail_view(collection, lang=lang),
@@ -2278,7 +2368,7 @@ def register_routes(app):
                 {"name": translations[lang]["site"]["title"], "url": "/"},
                 {"name": "Админка", "url": "/admin"},
                 {"name": "Collections", "url": "/admin/collections"},
-                {"name": collection["title"], "url": f"/admin/collections/{collection_id}"},
+                {"name": collection_title_text(collection, lang), "url": f"/admin/collections/{collection_id}"},
             ],
         )
 
@@ -2335,7 +2425,7 @@ def register_routes(app):
             "admin/admin-collection-item-form.html",
             t=translations[lang],
             lang=lang,
-            title=f"Новый объект: {collection['title']}",
+            title=f"Новый объект: {collection_title_text(collection, lang)}",
             description="Создание объекта коллекции",
             robots="noindex,nofollow",
             collection=collection,
@@ -2346,7 +2436,7 @@ def register_routes(app):
                 {"name": translations[lang]["site"]["title"], "url": "/"},
                 {"name": "Админка", "url": "/admin"},
                 {"name": "Collections", "url": "/admin/collections"},
-                {"name": collection["title"], "url": f"/admin/collections/{collection_id}"},
+                {"name": collection_title_text(collection, lang), "url": f"/admin/collections/{collection_id}"},
                 {"name": "Новый объект", "url": f"/admin/collections/{collection_id}/items/new"},
             ],
         )
@@ -2406,7 +2496,7 @@ def register_routes(app):
                 {"name": translations[lang]["site"]["title"], "url": "/"},
                 {"name": "Админка", "url": "/admin"},
                 {"name": "Collections", "url": "/admin/collections"},
-                {"name": collection["title"], "url": f"/admin/collections/{collection_id}"},
+                {"name": collection_title_text(collection, lang), "url": f"/admin/collections/{collection_id}"},
                 {"name": current_item["title"], "url": f"/admin/collections/{collection_id}/items/{item_id}/edit"},
             ],
         )
@@ -2522,11 +2612,11 @@ def register_routes(app):
             t=translations[lang],
             lang=lang,
             years=books_for_view(get_books()),
-            title=f"Books | {translations[lang]['site']['title']}",
-            description="Books list",
+            title=f"{translations[lang]['pages']['books']} | {translations[lang]['site']['title']}",
+            description=translations[lang]["pages"]["books"],
             breadcrumbs=[
                 {"name": translations[lang]["site"]["title"], "url": "/"},
-                {"name": "Books", "url": "/books"},
+                {"name": translations[lang]["pages"]["books"], "url": "/books"},
             ],
         )
 
@@ -2538,12 +2628,12 @@ def register_routes(app):
             "pages/collections.html",
             t=translations[lang],
             lang=lang,
-            collections=collection_list_view(get_collection_list()),
-            title=f"Collections | {translations[lang]['site']['title']}",
-            description="Collections list",
+            collections=collection_list_view(get_collection_list(), lang=lang),
+            title=f"{translations[lang]['pages']['collections']} | {translations[lang]['site']['title']}",
+            description=translations[lang]["pages"]["collections"],
             breadcrumbs=[
                 {"name": translations[lang]["site"]["title"], "url": "/"},
-                {"name": "Collections", "url": "/collections"},
+                {"name": translations[lang]["pages"]["collections"], "url": "/collections"},
             ],
         )
 
@@ -2558,12 +2648,12 @@ def register_routes(app):
             lang=lang,
             collection=collection_detail_view(collection, lang=lang),
             initial_item_id=None,
-            title=f"{collection['title']} | Collections",
-            description=collection["title"],
+            title=f"{collection_title_text(collection, lang)} | Collections",
+            description=collection_title_text(collection, lang),
             breadcrumbs=[
                 {"name": translations[lang]["site"]["title"], "url": "/"},
-                {"name": "Collections", "url": "/collections"},
-                {"name": collection["title"], "url": f"/collections/{collection_id}"},
+                {"name": translations[lang]["pages"]["collections"], "url": "/collections"},
+                {"name": collection_title_text(collection, lang), "url": f"/collections/{collection_id}"},
             ],
         )
 
@@ -2579,12 +2669,12 @@ def register_routes(app):
             lang=lang,
             collection=collection_detail_view(collection, lang=lang),
             initial_item_id=item["id"],
-            title=f"{item['title']} | {collection['title']}",
+            title=f"{item['title']} | {collection_title_text(collection, lang)}",
             description=item["title"],
             breadcrumbs=[
                 {"name": translations[lang]["site"]["title"], "url": "/"},
-                {"name": "Collections", "url": "/collections"},
-                {"name": collection["title"], "url": f"/collections/{collection_id}"},
+                {"name": translations[lang]["pages"]["collections"], "url": "/collections"},
+                {"name": collection_title_text(collection, lang), "url": f"/collections/{collection_id}"},
                 {"name": item["title"], "url": f"/collections/{collection_id}/{item_id}"},
             ],
         )
@@ -2598,11 +2688,11 @@ def register_routes(app):
             t=translations[lang],
             lang=lang,
             body_class="mountains-service",
-            title=f"Горы | {translations[lang]['site']['title']}",
-            description="Карта покорённых вершин и GPX-маршрутов",
+            title=f"{translations[lang]['pages']['mountains']} | {translations[lang]['site']['title']}",
+            description=translations[lang]["pages"]["mountains_description"],
             breadcrumbs=[
                 {"name": translations[lang]["site"]["title"], "url": "/"},
-                {"name": "Горы", "url": "/mountains"},
+                {"name": translations[lang]["pages"]["mountains"], "url": "/mountains"},
             ],
         )
 

@@ -7,18 +7,18 @@
 {% block content %}
 <section class="mountains">
   <aside class="mountains__panel">
-    <h1>Горы</h1>
-    <p>Покорённые вершины и сохранённые GPX-маршруты.</p>
+    <h1>{{ t.pages.mountains }}</h1>
+    <p>{{ t.pages.mountains_description }}</p>
     <div class="mountains__stats" data-mountains-stats>
-      <span>Вершин: 0</span>
-      <span>Маршрутов: 0</span>
+      <span>{{ t.labels.peaks.replace("{count}", "0") }}</span>
+      <span>{{ t.labels.routes.replace("{count}", "0") }}</span>
     </div>
     <div class="mountains__routes" data-mountains-routes></div>
-    <div class="mountains__empty" data-mountains-empty hidden>Пока нет сохранённых вершин или GPX-маршрутов.</div>
+    <div class="mountains__empty" data-mountains-empty hidden>{{ t.pages.mountains_empty }}</div>
   </aside>
   <div class="mountains__map-wrap">
     <div id="mountains-map" class="mountains__map">
-      <div class="mountains__map-status" role="status">Карта загружается.</div>
+      <div class="mountains__map-status" role="status">{{ t.pages.map_loading }}</div>
     </div>
   </div>
 </section>

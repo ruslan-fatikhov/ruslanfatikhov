@@ -14,44 +14,109 @@
     <p class="admin-books__alert admin-books__alert--ok">Сохранено</p>
   {% endif %}
 
-  <form method="post">
+  <form method="post" data-home-form>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <input type="hidden" name="revision" value="{{ revision }}">
+    <input type="hidden" name="home_order" data-home-order>
 
-    <div class="admin-books__table-wrap">
-      <table class="admin-books__table admin-home-table">
-        <thead>
-          <tr>
-            <th>Показывать</th>
-            <th>Порядок</th>
-            <th>Проект</th>
-            <th>Статус</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for row in rows %}
-            <tr>
-              <td class="admin-books__fav">
-                <input type="checkbox" name="show-{{ row.slug }}" {% if row.selected %}checked{% endif %}>
-              </td>
-              <td>
-                <input type="number" name="position-{{ row.slug }}" value="{{ row.position }}" min="1" placeholder="{{ loop.index }}">
-              </td>
-              <td>
-                <strong>{{ row.title }}</strong>
-                <small>{{ row.slug }}</small>
-                {% if row.subline %}<p>{{ row.subline }}</p>{% endif %}
-              </td>
-              <td>{{ "Опубликован" if row.published else "Скрыт" }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="admin-sort-list" data-home-sort-list>
+      {% for row in rows %}
+        <article
+          class="admin-sort-row{% if not row.selected %} admin-sort-row--hidden{% endif %}"
+          draggable="true"
+          data-home-row
+          data-slug="{{ row.slug }}"
+        >
+          <button class="admin-sort-row__handle" type="button" title="Перетащить" aria-label="Перетащить">↕</button>
+          <label class="admin-sort-row__check">
+            <input type="checkbox" name="show-{{ row.slug }}" {% if row.selected %}checked{% endif %} data-home-toggle>
+            <span>Показывать</span>
+          </label>
+          <div class="admin-sort-row__body">
+            <strong>{{ row.title }}</strong>
+            <small>{{ row.slug }} · {{ "Опубликован" if row.published else "Скрыт" }}</small>
+            {% if row.subline %}<p>{{ row.subline }}</p>{% endif %}
+          </div>
+          <div class="admin-sort-row__actions">
+            <button class="button" type="button" data-move-up>Вверх</button>
+            <button class="button" type="button" data-move-down>Вниз</button>
+          </div>
+        </article>
+      {% endfor %}
     </div>
 
     <div class="admin-books__actions">
-      <button class="button" type="submit">Сохранить главную</button>
+      <button class="button" type="submit">Сохранить порядок</button>
     </div>
   </form>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+  const form = document.querySelector('[data-home-form]');
+  const list = document.querySelector('[data-home-sort-list]');
+  const orderInput = document.querySelector('[data-home-order]');
+  let dragged = null;
+
+  function rows() {
+    return Array.from(list.querySelectorAll('[data-home-row]'));
+  }
+
+  function sync() {
+    rows().forEach((row, index, allRows) => {
+      row.querySelector('[data-move-up]').disabled = index === 0;
+      row.querySelector('[data-move-down]').disabled = index === allRows.length - 1;
+      row.classList.toggle('admin-sort-row--hidden', !row.querySelector('[data-home-toggle]').checked);
+    });
+    orderInput.value = rows().map((row) => row.dataset.slug).join(',');
+  }
+
+  function move(row, direction) {
+    if (direction < 0 && row.previousElementSibling) {
+      list.insertBefore(row, row.previousElementSibling);
+    }
+    if (direction > 0 && row.nextElementSibling) {
+      list.insertBefore(row.nextElementSibling, row);
+    }
+    sync();
+  }
+
+  list.addEventListener('click', (event) => {
+    const row = event.target.closest('[data-home-row]');
+    if (!row) return;
+    if (event.target.closest('[data-move-up]')) move(row, -1);
+    if (event.target.closest('[data-move-down]')) move(row, 1);
+  });
+
+  list.addEventListener('change', (event) => {
+    if (event.target.matches('[data-home-toggle]')) sync();
+  });
+
+  list.addEventListener('dragstart', (event) => {
+    dragged = event.target.closest('[data-home-row]');
+    if (dragged) dragged.classList.add('admin-sort-row--dragging');
+  });
+
+  list.addEventListener('dragend', () => {
+    if (dragged) dragged.classList.remove('admin-sort-row--dragging');
+    dragged = null;
+    sync();
+  });
+
+  list.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    if (!dragged) return;
+    const target = event.target.closest('[data-home-row]');
+    if (!target || target === dragged) return;
+    const box = target.getBoundingClientRect();
+    const after = event.clientY > box.top + box.height / 2;
+    list.insertBefore(dragged, after ? target.nextSibling : target);
+  });
+
+  form.addEventListener('submit', sync);
+  sync();
+})();
+</script>
 {% endblock %}

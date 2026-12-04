@@ -26,7 +26,7 @@
 
     <div class="cities__map" data-cities-map>
       <h1 class="cities__map-title page-title black text-center" data-i18n="labels.cities">{{ t.labels.cities }}</h1>
-      <div id="map"><div class="cities__map-empty" role="status">Карта загрузится при просмотре.</div></div>
+      <div id="map"><div class="cities__map-empty" role="status">{{ t.pages.map_deferred }}</div></div>
     </div>
   </div>
 
@@ -36,21 +36,21 @@
   </div>
 
   <div class="city-sheet" data-city-sheet role="dialog" aria-modal="true" aria-labelledby="city-sheet-title" hidden>
-    <button class="city-sheet__backdrop" type="button" data-city-sheet-close aria-label="Закрыть"></button>
+    <button class="city-sheet__backdrop" type="button" data-city-sheet-close aria-label="{{ t.buttons.close }}"></button>
     <div class="city-sheet__panel">
       <div class="city-sheet__header">
         <div>
           <h2 class="city-sheet__title" id="city-sheet-title"></h2>
           <div class="city-sheet__meta" data-city-sheet-country></div>
         </div>
-        <button class="btn_icon" type="button" data-city-sheet-close aria-label="Закрыть">✕</button>
+        <button class="btn_icon" type="button" data-city-sheet-close aria-label="{{ t.buttons.close }}">✕</button>
       </div>
       <div class="gallery city-sheet__gallery" data-city-sheet-gallery data-gallery></div>
     </div>
   </div>
 </section>
 
-<div class="gallery-viewer" data-gallery-viewer role="dialog" aria-modal="true" aria-label="Просмотр изображения" hidden>
+<div class="gallery-viewer" data-gallery-viewer role="dialog" aria-modal="true" aria-label="{{ t.labels.view_image }}" hidden>
   <div class="gallery-viewer__overlay" data-gallery-close></div>
   <button class="gallery-viewer__close" data-gallery-close>✕</button>
   <button class="gallery-viewer__nav" data-gallery-prev>‹</button>

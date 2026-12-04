@@ -4,8 +4,8 @@
 <!--Cover-->
 <div class="cover">
   <section>
-    <h1>Руслан Фатихов</h1>
-    <h2>Дизайнер цифровых продуктов</h2>
+    <h1>{{ t.site.title }}</h1>
+    <h2>{{ t.home.role }}</h2>
   </section>
 
   <img src="{{ asset_url('img/ruslan.jpg') }}" alt="Ruslan Fatikhov" loading="eager" fetchpriority="high" decoding="async" />
@@ -15,17 +15,17 @@
 
   <a href="/cv">
     <img src="{{ asset_url('img/menu/cv.svg') }}" alt="cv" loading="eager" fetchpriority="high" decoding="async" />
-    <span>Резюме</span>
+    <span>{{ t.nav.cv }}</span>
   </a>
 
   <a href="/books">
     <img src="{{ asset_url('img/menu/book.svg') }}" alt="books" loading="eager" fetchpriority="high" decoding="async" />
-    <span>Книги</span>
+    <span>{{ t.pages.books }}</span>
   </a>
 
   <a href="/collections">
     <img src="{{ asset_url('img/menu/collection.svg') }}" alt="collection" loading="eager" fetchpriority="high" decoding="async" />
-    <span>Коллекции</span>
+    <span>{{ t.pages.collections }}</span>
   </a>
 
 

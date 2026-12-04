@@ -18,10 +18,10 @@
     </button>
 
     <div class="article-toc-overlay" data-article-toc-overlay hidden></div>
-    <nav class="article-toc" data-article-toc hidden aria-label="Article sections">
+    <nav class="article-toc" data-article-toc hidden aria-label="{{ t.pages.toc }}">
       <div class="article-toc__mobile-head">
-        <h3>Навигация</h3>
-        <button class="btn_icon" type="button" data-article-toc-close aria-label="Close navigation">
+        <h3>{{ t.pages.toc }}</h3>
+        <button class="btn_icon" type="button" data-article-toc-close aria-label="{{ t.buttons.close }}">
           <img src="{{ asset_url('img/icon/cross.svg') }}" alt="navigation" loading="eager" fetchpriority="high" decoding="async" />
         </button>
       </div>

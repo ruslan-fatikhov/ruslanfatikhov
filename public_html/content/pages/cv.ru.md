@@ -52,5 +52,4 @@ Interface-focused product designer with experience building web and mobile web i
 ## Languages
 
 - Russian — native
-- Tatar — native
 - English — B2

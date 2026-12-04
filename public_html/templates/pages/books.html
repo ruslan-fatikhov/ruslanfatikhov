@@ -1,8 +1,8 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<section class="article">
-  <h1 class="mt4">Books</h1>
+<section>
+  <h1 class="mt4">{{ t.pages.books }}</h1>
 
   {% for year_block in years %}
     <div class="mb6">
@@ -15,7 +15,7 @@
             <p class="mb1"><strong>{{ book.title }}</strong></p>
             <p>{{ book.author }}</p>
             {% if book.fav %}
-              <img src="{{ asset_url('img/icon/gold-star.svg') }}" alt="Favorite" width="20" height="20" loading="lazy" decoding="async">
+              <img src="{{ asset_url('img/icon/gold-star.svg') }}" alt="{{ t.labels.favorite }}" width="20" height="20" loading="lazy" decoding="async">
             {% endif %}
           </article>
         {% endfor %}

@@ -15,9 +15,9 @@
     if (stats) {
       stats.replaceChildren();
       const peaksStat = document.createElement("span");
-      peaksStat.textContent = `Вершин: ${peaks.length}`;
+      peaksStat.textContent = window.siteTranslations.labels.peaks.replace("{count}", peaks.length);
       const routesStat = document.createElement("span");
-      routesStat.textContent = `Маршрутов: ${routes.length}`;
+      routesStat.textContent = window.siteTranslations.labels.routes.replace("{count}", routes.length);
       stats.append(peaksStat, routesStat);
     }
     if (emptyState) {
@@ -34,16 +34,16 @@
       name.textContent = route.name;
       const toggle = document.createElement("button");
       toggle.type = "button";
-      toggle.textContent = "Скрыть";
+      toggle.textContent = window.siteTranslations.labels.hide;
       toggle.addEventListener("click", () => {
         const visible = toggle.dataset.visible !== "false";
         window.MountainsGpxLayer.setVisible(map, route.id, !visible);
         toggle.dataset.visible = String(!visible);
-        toggle.textContent = visible ? "Показать" : "Скрыть";
+        toggle.textContent = visible ? window.siteTranslations.labels.show : window.siteTranslations.labels.hide;
       });
       const fit = document.createElement("button");
       fit.type = "button";
-      fit.textContent = "К маршруту";
+      fit.textContent = window.siteTranslations.labels.fit_route;
       fit.addEventListener("click", () => window.OpenFreeMap.fitBounds(map, route.bounds));
       row.append(name, toggle, fit);
       routesList.appendChild(row);
@@ -71,7 +71,7 @@
       const message = document.createElement("div");
       message.className = "mountains__map-status";
       message.setAttribute("role", "status");
-      message.textContent = "Не удалось загрузить карту горной активности.";
+      message.textContent = window.siteTranslations.errors.map_failed;
       container.appendChild(message);
     }
   }

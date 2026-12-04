@@ -29,6 +29,7 @@ class FixesTest(unittest.TestCase):
         self.patches = [patch.object(storage, 'DATA_DIR', self.data),
                         patch.object(routes, 'DATA_DIR', self.data),
                         patch.object(routes, 'CITIES_DIR', self.data / 'cities'),
+                        patch.object(routes, 'BLOG_DIR', self.data / 'blog'),
                         patch.object(routes, 'COLLECTIONS_DIR', self.data / 'uploads')]
         for item in self.patches: item.start()
         self.app = create_app()
@@ -164,6 +165,36 @@ for _ in range(15):
         self.app.config['MAX_CONTENT_LENGTH'] = 100
         self.assertEqual(self.client.post('/admin/feed', data={'payload': 'x' * 101}).status_code, 413)
 
+    def test_admin_feed_uploads_cover(self):
+        image = io.BytesIO()
+        Image.new('RGB', (960, 480), color=(30, 90, 140)).save(image, 'JPEG')
+        form = self.credentials(True)
+        feed = routes.load_json('feed.json')
+        form['payload'] = json.dumps(feed)
+        response = self.client.post('/admin/feed', data={
+            **form,
+            'cover-0': (io.BytesIO(image.getvalue()), 'cover.jpg'),
+        }, content_type='multipart/form-data')
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue((routes.BLOG_DIR / feed[0]['slug'] / 'cover.jpg').exists())
+
+    def test_home_sort_order_and_hidden_post_preview(self):
+        feed = routes.load_json('feed.json')
+        slugs = [item['slug'] for item in feed]
+        form = self.credentials(True)
+        data = {**form, 'home_order': ','.join(reversed(slugs))}
+        for slug in slugs[:3]:
+            data[f'show-{slug}'] = 'on'
+        self.assertEqual(self.client.post('/admin/home', data=data).status_code, 302)
+        self.assertEqual(storage.read_json('home.json'), list(reversed(slugs))[-3:])
+
+        hidden = next(item for item in feed if item.get('published') is False)
+        self.assertEqual(self.client.get('/' + hidden['slug']).status_code, 404)
+        with self.app.app_context():
+            token = routes.make_post_preview_token(hidden['slug'])
+        self.assertEqual(self.client.get(f"/{hidden['slug']}?preview={token}").status_code, 200)
+        self.assertEqual(self.client.get(f"/{hidden['slug']}?preview=bad").status_code, 404)
+
     def test_public_pages_and_metadata(self):
         for path in ('/', '/about', '/products', '/cities', '/books', '/collections', '/cv', '/sitemap.xml', '/search.json'):
             self.assertEqual(self.client.get(path).status_code, 200, path)
@@ -174,8 +205,8 @@ for _ in range(15):
                 self.assertEqual(self.client.get(path + '/' + collection['items'][0]['id']).status_code, 200)
         response = self.client.get('/?lang=en', headers={'X-Forwarded-Host': 'evil.test'})
         self.assertNotIn(b'evil.test', response.data)
-        self.assertIn(b'<html lang="ru"', response.data)
-        self.assertEqual(set(self.client.get('/translations.json').json), {'ru'})
+        self.assertIn(b'<html lang="en"', response.data)
+        self.assertEqual(set(self.client.get('/translations.json').json), {'ru', 'en'})
         self.assertIn(b'/cv?lang=ru', self.client.get('/sitemap.xml').data)
         for row in routes.get_published_feed():
             response = self.client.get('/' + row['slug'])

@@ -17,7 +17,7 @@
   articleImages.forEach((img) => {
     img.tabIndex = 0;
     img.setAttribute('role', 'button');
-    img.setAttribute('aria-label', `Открыть изображение: ${img.alt || 'Фото'}`);
+    img.setAttribute('aria-label', window.siteTranslations.labels.open_image.replace("{name}", img.alt || window.siteTranslations.labels.photo));
     if (!img.dataset.full) {
       img.dataset.full = img.currentSrc || img.src;
     }

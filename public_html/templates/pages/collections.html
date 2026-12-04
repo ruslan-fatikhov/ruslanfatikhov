@@ -3,7 +3,7 @@
 {% block content %}
 <section class="collection_page">
   <div class="mt4 mb4">
-    <h1 class="black">Collections</h1>
+    <h1 class="black">{{ t.pages.collections }}</h1>
   </div>
 
   {% if collections %}
@@ -43,8 +43,8 @@
   {% else %}
     <div class="collection-card collection-card--empty">
       <div class="collection-card__body">
-        <h2>Коллекции пока не добавлены</h2>
-        <p>Публичный каталог появится после наполнения через админку.</p>
+        <h2>{{ t.pages.collections_empty }}</h2>
+        <p>{{ t.pages.collections_hint }}</p>
       </div>
     </div>
   {% endif %}

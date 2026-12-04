@@ -92,6 +92,15 @@
     link.href = `#${heading.id}`;
     link.textContent = (heading.textContent || "").trim();
     link.dataset.targetId = heading.id;
+    link.setAttribute("aria-label", link.textContent);
+
+    const preview = document.createElement("div");
+    preview.className = "article-toc__preview";
+    preview.setAttribute("aria-hidden", "true");
+    const previewTitle = document.createElement("strong");
+    previewTitle.className = "article-toc__preview-title";
+    previewTitle.textContent = link.textContent;
+    preview.appendChild(previewTitle);
 
     link.addEventListener("click", (event) => {
       event.preventDefault();
@@ -113,6 +122,7 @@
     });
 
     item.appendChild(link);
+    item.appendChild(preview);
     tocList.appendChild(item);
     linksById.set(heading.id, link);
   });

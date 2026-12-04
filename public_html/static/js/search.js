@@ -90,7 +90,7 @@
       renderResults(filtered, query);
     } catch (error) {
       if (current === generation && !panel.hidden) {
-        results.textContent = "Не удалось загрузить поиск. Попробуйте ещё раз.";
+        results.textContent = window.siteTranslations.errors.search_failed;
       }
     }
   };

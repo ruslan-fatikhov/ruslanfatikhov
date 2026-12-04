@@ -3,13 +3,11 @@
     "slug": "ozon-game",
     "headline": {
       "ru": "Геймификации в Ozon",
-      "en": "Ozon Gamefication",
-      "tt": "Ozon геймификациясы"
+      "en": "Ozon Gamefication"
     },
     "subline": {
       "ru": "Дизайн интерфейсов и коммуникации",
-      "en": "Camera concept and prototype",
-      "tt": "Kamera kontsepti ham prototiby"
+      "en": "Camera concept and prototype"
     },
     "date": "01/07/2025",
     "published": true
@@ -18,13 +16,11 @@
     "slug": "timebox-camera",
     "headline": {
       "ru": "Timebox Camera",
-      "en": "Timebox Camera",
-      "tt": "Timebox Camera"
+      "en": "Timebox Camera"
     },
     "subline": {
       "ru": "Управление таймлапс камерой",
-      "en": "Camera concept and prototype",
-      "tt": "Kamera kontsepti ham prototiby"
+      "en": "Camera concept and prototype"
     },
     "date": "12/03/2024",
     "published": true
@@ -33,13 +29,11 @@
     "slug": "tofumaps",
     "headline": {
       "ru": "Tofu Maps",
-      "en": "Tofu Maps",
-      "tt": "Tofu Maps"
+      "en": "Tofu Maps"
     },
     "subline": {
       "ru": "Сервис для хранения мест",
-      "en": "Navigation and points map",
-      "tt": "Navigatsiya ham noktalar kartasy"
+      "en": "Navigation and points map"
     },
     "date": "30/12/2025",
     "published": true
@@ -48,13 +42,11 @@
     "slug": "qryer",
     "headline": {
       "ru": "Q-RYER | Симулятор курьера",
-      "en": "Q-RYER | Courier Simulator",
-      "tt": "Q-RYER | курьер симуляторы"
+      "en": "Q-RYER | Courier Simulator"
     },
     "subline": {
       "ru": "Симулятор доставки",
-      "en": "Delivery gameplay simulator",
-      "tt": "Dostavka uyyn simulatory"
+      "en": "Delivery gameplay simulator"
     },
     "date": "10/11/2025",
     "published": false
@@ -63,13 +55,11 @@
     "slug": "velojol",
     "headline": {
       "ru": "VELOJOL | Карта велодорожек",
-      "en": "VELOJOL | Bike lanes map",
-      "tt": "VELOJOL | велоюллар картасы"
+      "en": "VELOJOL | Bike lanes map"
     },
     "subline": {
       "ru": "Городская карта для велосипедистов",
-      "en": "Urban map for cyclists",
-      "tt": "Velosipedchylarga sheher kartasy"
+      "en": "Urban map for cyclists"
     },
     "date": "31/10/2024",
     "published": false
@@ -78,13 +68,11 @@
     "slug": "qook-easy",
     "headline": {
       "ru": "Qook Easy",
-      "en": "Qook Easy",
-      "tt": "Qook Easy"
+      "en": "Qook Easy"
     },
     "subline": {
       "ru": "Сервис доставки блюд",
-      "en": "Urban map for cyclists",
-      "tt": "Velosipedchylarga sheher kartasy"
+      "en": "Urban map for cyclists"
     },
     "date": "30/09/2025",
     "published": false

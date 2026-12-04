@@ -35,3 +35,6 @@
 .search-dialog input { display: block; width: 100%; margin: 16px 0; padding: 12px; font: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent, #0676ed); outline-offset: 4px; }
+
+.site-header [data-lang] { border: 0; background: transparent; color: inherit; padding: 4px 6px; }
+.site-header [data-lang][aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }

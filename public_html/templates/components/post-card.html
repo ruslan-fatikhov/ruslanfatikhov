@@ -3,7 +3,7 @@
     {% if post.image %}
     <img
       class="card__media_feed"
-      src="{{ post.card_image }}"
+      src="{{ post.card_image }}"{{ image_attributes(post.image, "auto, (max-width: 900px) 100vw, 50vw")|xmlattr }}
       alt="{{ post.headline }}"
       loading="lazy"
       decoding="async"

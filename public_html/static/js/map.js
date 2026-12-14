@@ -1,4 +1,5 @@
 (() => {
+  const CITY_FOCUS_ZOOM = 9;
   const mapContainer = document.getElementById("map");
   const mapRoot = document.querySelector("[data-cities-map]");
   if (!mapContainer || !mapRoot) {
@@ -8,6 +9,19 @@
   let started = false;
   let map;
   let failed = false;
+  let selectedCity;
+  const cityCenters = new Map();
+  const centerCity = () => {
+    const center = cityCenters.get(selectedCity);
+    if (map && center) {
+      map.easeTo({ center, zoom: CITY_FOCUS_ZOOM });
+    }
+  };
+
+  window.addEventListener("city:focus", (event) => {
+    selectedCity = event.detail.slug;
+    centerCity();
+  });
   const showError = () => {
     failed = true;
     if (map) { map.remove(); map = null; }
@@ -32,6 +46,7 @@
       map.once("load", () => {
         clearTimeout(timeout);
         map.resize();
+        centerCity();
       });
       map.on("error", () => { clearTimeout(timeout); showError(); });
     } catch (error) {
@@ -65,6 +80,7 @@
       name: card.dataset.name,
       slug: card.dataset.slug,
       thumb: card.dataset.thumb,
+      srcset: card.querySelector("img")?.srcset,
       count: parseInt(card.dataset.count || "0", 10),
     }));
 
@@ -81,12 +97,17 @@
         return;
       }
 
+      cityCenters.set(point.slug, [point.lng, point.lat]);
       const markerEl = document.createElement("button");
       markerEl.type = "button";
       markerEl.className = point.thumb ? "map-pin" : "map-pin map-pin--empty";
       markerEl.setAttribute("aria-label", point.name);
       if (point.thumb) {
         const image = document.createElement("img");
+        if (point.srcset) {
+          image.sizes = "48px";
+          image.srcset = point.srcset;
+        }
         image.src = point.thumb;
         image.alt = point.name;
         markerEl.appendChild(image);
@@ -95,6 +116,8 @@
       count.textContent = String(point.count);
       markerEl.appendChild(count);
       markerEl.addEventListener("click", () => {
+        selectedCity = point.slug;
+        centerCity();
         window.dispatchEvent(new CustomEvent("city:open", { detail: { slug: point.slug } }));
       });
 

@@ -27,7 +27,6 @@
 
   let activeId = "";
   let isTicking = false;
-  let isTocInteractionActive = false;
   const mobileMq = window.matchMedia("(max-width: 900px)");
 
   const isMobile = () => mobileMq.matches;
@@ -43,7 +42,6 @@
       tocOverlay.dataset.open = "false";
       tocOverlay.hidden = true;
     }
-    isTocInteractionActive = false;
   };
 
   const openMobileToc = () => {
@@ -55,7 +53,6 @@
       tocOverlay.hidden = false;
       tocOverlay.dataset.open = "true";
     }
-    isTocInteractionActive = true;
     window.siteDialogs.open(toc);
   };
 
@@ -64,10 +61,14 @@
       return;
     }
     if (activeId && linksById.has(activeId)) {
-      linksById.get(activeId).classList.remove("article-toc__link--active");
+      const previous = linksById.get(activeId);
+      previous.classList.remove("article-toc__link--active");
+      previous.removeAttribute("aria-current");
     }
     if (linksById.has(id)) {
-      linksById.get(id).classList.add("article-toc__link--active");
+      const current = linksById.get(id);
+      current.classList.add("article-toc__link--active");
+      current.setAttribute("aria-current", "location");
       activeId = id;
     }
   };
@@ -104,7 +105,6 @@
 
     link.addEventListener("click", (event) => {
       event.preventDefault();
-      isTocInteractionActive = true;
       setActive(heading.id);
 
       const target = document.getElementById(heading.id);
@@ -133,47 +133,37 @@
   }
 
   const findActiveId = () => {
-    const topOffset = 84;
-    const marker = window.scrollY + topOffset;
+    const scrollRoot = document.scrollingElement;
+    if (window.scrollY > 0 && scrollRoot.scrollHeight - scrollRoot.clientHeight - window.scrollY <= 1) {
+      return headings[headings.length - 1].id;
+    }
+
+    const readingLine = 84;
     let current = headings[0].id;
-    headings.forEach((heading) => {
-      if (heading.offsetTop <= marker) {
-        current = heading.id;
+    for (const heading of headings) {
+      if (heading.getBoundingClientRect().top > readingLine) {
+        break;
       }
-    });
+      current = heading.id;
+    }
     return current;
   };
 
-  const updateActive = () => {
-    isTicking = false;
-    setActive(findActiveId());
-  };
-
-  const onScroll = () => {
-    if (!isTocInteractionActive) {
-      return;
-    }
+  const scheduleUpdate = () => {
     if (isTicking) {
       return;
     }
     isTicking = true;
-    window.requestAnimationFrame(updateActive);
+    window.requestAnimationFrame(() => {
+      isTicking = false;
+      setActive(findActiveId());
+    });
   };
 
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
-
-  toc.addEventListener("pointerenter", () => {
-    isTocInteractionActive = true;
-  });
-
-  toc.addEventListener("pointerleave", () => {
-    isTocInteractionActive = false;
-  });
-
-  toc.addEventListener("focusin", () => {
-    isTocInteractionActive = true;
-  });
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate);
+  window.addEventListener("hashchange", scheduleUpdate);
+  window.addEventListener("pageshow", scheduleUpdate);
 
   if (tocToggle) {
     tocToggle.addEventListener("click", openMobileToc);
@@ -184,24 +174,6 @@
   if (tocOverlay) {
     tocOverlay.addEventListener("click", closeMobileToc);
   }
-
-  document.addEventListener("pointerdown", (event) => {
-    if (!(event.target instanceof Element)) {
-      return;
-    }
-    if (!toc.contains(event.target)) {
-      isTocInteractionActive = false;
-    }
-  });
-
-  document.addEventListener("focusin", (event) => {
-    if (!(event.target instanceof Element)) {
-      return;
-    }
-    if (!toc.contains(event.target)) {
-      isTocInteractionActive = false;
-    }
-  });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {

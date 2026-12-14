@@ -1,9 +1,11 @@
 import hashlib
 import io
+import json
 import os
 import tempfile
 import warnings
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -68,3 +70,78 @@ def thumbnail_path(filename, size=(640, 640), prepare=False):
 
 def prepare_thumbnail(filename, size=(640, 640)):
     return thumbnail_path(filename, size=size, prepare=True)
+
+
+RESPONSIVE_WIDTHS = (160, 320, 640, 960, 1440, 1920)
+
+
+def responsive_image_record(filename):
+    """Resolve the source and its fingerprinted metadata path."""
+    if not filename:
+        return None
+    try:
+        url = urlsplit(filename)
+        if url.netloc or url.scheme:
+            return None
+        relative = unquote(url.path).removeprefix("/static/")
+        if not relative.startswith("img/") or relative.startswith("img/thumbnails/"):
+            return None
+        source = (STATIC_DIR / relative).resolve()
+        if not source.is_relative_to(STATIC_DIR) or source.suffix.lower() not in FORMATS:
+            return None
+        stat = source.stat()
+    except (OSError, ValueError):
+        return None
+    key = hashlib.sha256(f"{relative}:{stat.st_mtime_ns}:{stat.st_size}:responsive-v1".encode()).hexdigest()[:24]
+    return source, relative, STATIC_DIR / "img" / "thumbnails" / f"{key}.json"
+
+
+def responsive_image_metadata(filename):
+    """Read prepared variants without creating files."""
+    record = responsive_image_record(filename)
+    if record is None:
+        return None
+    try:
+        return json.loads(record[2].read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def prepare_responsive_image(filename):
+    record = responsive_image_record(filename)
+    if record is None:
+        return False
+    source, relative, metadata = record
+    if metadata.exists():
+        return True
+    try:
+        with Image.open(source) as image:
+            if getattr(image, "is_animated", False):
+                return False
+            width, height = image.size
+            if image.getexif().get(274) in (5, 6, 7, 8):
+                width, height = height, width
+        candidates = []
+        for candidate_width in sorted({min(width, target) for target in RESPONSIVE_WIDTHS}):
+            if candidate_width == width:
+                candidates.append((width, relative))
+                continue
+            candidate = prepare_thumbnail(relative, size=(candidate_width, height))
+            if candidate != relative:
+                candidates.append((candidate_width, candidate))
+        if not candidates:
+            return False
+
+        metadata.parent.mkdir(parents=True, exist_ok=True)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=metadata.parent, delete=False) as handle:
+                temporary = Path(handle.name)
+                json.dump({"width": width, "height": height, "candidates": candidates}, handle)
+            os.replace(temporary, metadata)
+        finally:
+            if temporary:
+                temporary.unlink(missing_ok=True)
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return False
+    return True

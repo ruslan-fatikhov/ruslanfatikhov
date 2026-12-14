@@ -13,7 +13,7 @@
           {% if item.cover_path %}
             <img
               class="collection-card__cover"
-              src="{{ thumbnail_url(item.cover_path) }}"
+              src="{{ thumbnail_url(item.cover_path) }}"{{ image_attributes(item.cover_path, "auto, 420px")|xmlattr }}
               alt="{{ item.title }}"
               loading="lazy"
               decoding="async"
@@ -23,7 +23,7 @@
               {% for image_path in item.preview_images %}
                 <img
                   class="collection-card__preview-item"
-                  src="{{ thumbnail_url(image_path) }}"
+                  src="{{ thumbnail_url(image_path) }}"{{ image_attributes(image_path, "auto, 210px")|xmlattr }}
                   alt=""
                   loading="lazy"
                   decoding="async"

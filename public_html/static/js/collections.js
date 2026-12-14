@@ -34,85 +34,37 @@
   }
 
   const itemMap = new Map(items.map((item) => [item.id, item]));
-  const titleNode = modal.querySelector("[data-collection-title]");
+  const titleNode = document.getElementById("collection-modal-title");
   const galleryNode = modal.querySelector("[data-collection-gallery]");
   const fieldsNode = modal.querySelector("[data-collection-fields]");
   const closeButtons = modal.querySelectorAll("[data-collection-close]");
   const viewer = document.querySelector("[data-gallery-viewer]");
-  const viewerImage = document.querySelector("[data-gallery-image]");
-  const viewerCount = document.querySelector("[data-gallery-count]");
-  const viewerDownload = document.querySelector("[data-gallery-download]");
-  const viewerCloseButtons = document.querySelectorAll("[data-gallery-close]");
-  const viewerNextButton = document.querySelector("[data-gallery-next]");
-  const viewerPrevButton = document.querySelector("[data-gallery-prev]");
+  const viewerClose = viewer?.querySelector("button[data-gallery-close]");
   const initialPath = window.location.pathname.replace(/\/$/, "");
 
   let isOpen = false;
   let isNavigatingHistory = false;
-  let currentGallery = [];
-  let currentGalleryIndex = 0;
 
-  const showViewer = (index) => {
-    if (!viewer || !viewerImage || !currentGallery.length) {
-      return;
-    }
-
-    currentGalleryIndex = index;
-    const src = currentGallery[index];
-    viewerImage.src = src;
-
-    if (viewerCount) {
-      viewerCount.textContent = `${index + 1} / ${currentGallery.length}`;
-    }
-    if (viewerDownload) {
-      viewerDownload.href = src;
-    }
-
-    viewer.hidden = false;
-    window.siteDialogs.open(viewer);
-  };
-
-  const closeViewer = () => {
-    if (!viewer) {
-      return;
-    }
-    viewer.hidden = true;
-    window.siteDialogs.close(viewer);
-  };
-
-  const showNextViewerImage = () => {
-    if (!currentGallery.length) {
-      return;
-    }
-    showViewer((currentGalleryIndex + 1) % currentGallery.length);
-  };
-
-  const showPrevViewerImage = () => {
-    if (!currentGallery.length) {
-      return;
-    }
-    showViewer((currentGalleryIndex - 1 + currentGallery.length) % currentGallery.length);
-  };
-
-  const renderGallery = (gallery, title, thumbs = []) => {
+  const renderGallery = (gallery, title, thumbs = [], responsive = []) => {
     galleryNode.innerHTML = "";
-    currentGallery = gallery || [];
-
-    if (!currentGallery.length) {
+    if (!gallery?.length) {
       galleryNode.hidden = true;
       return;
     }
 
-    currentGallery.forEach((src, index) => {
+    gallery.forEach((src, index) => {
       const item = document.createElement("button");
       item.type = "button";
-      item.className = "collection-modal__gallery-item";
-      item.addEventListener("click", () => showViewer(index));
+      item.className = "gallery__item";
+      item.dataset.full = src;
+      const attrs = responsive[index] || {};
+      item.dataset.fullSrcset = attrs.srcset || "";
 
       const image = document.createElement("img");
+      image.loading = "lazy";
+      for (const [name, value] of Object.entries(attrs)) image.setAttribute(name, value);
       image.src = thumbs[index] || src;
       image.alt = `${title} photo ${index + 1}`;
-      image.loading = "lazy";
       image.decoding = "async";
 
       item.appendChild(image);
@@ -149,7 +101,7 @@
   const renderItem = (item) => {
     titleNode.textContent = item.title || "";
     const gallery = item.gallery && item.gallery.length ? item.gallery : (item.image_path ? [item.image_path] : []);
-    renderGallery(gallery, item.title || "", item.thumbnails || []);
+    renderGallery(gallery, item.title || "", item.thumbnails || [], item.responsive || []);
     renderFields(item.fields || []);
   };
 
@@ -164,7 +116,7 @@
     window.siteDialogs.open(modal);
     updateMetadata(item);
     requestAnimationFrame(() => {
-      modal.classList.add("is-open");
+      if (isOpen) modal.dataset.open = "true";
     });
 
     isOpen = true;
@@ -179,10 +131,10 @@
       return;
     }
 
-    modal.classList.remove("is-open");
+    modal.dataset.open = "false";
 
     isOpen = false;
-    closeViewer();
+    if (viewer && !viewer.hidden) viewerClose?.click();
     window.siteDialogs.close(modal);
     updateMetadata(null);
 
@@ -190,7 +142,7 @@
       if (!isOpen) {
         modal.hidden = true;
       }
-    }, 280);
+    }, 220);
 
     if (updateHistory && window.location.pathname !== baseUrl) {
       if (window.history.state && window.history.state.collectionModal) {
@@ -217,35 +169,10 @@
   });
 
   document.addEventListener("keydown", (event) => {
-    if (viewer && !viewer.hidden) {
-      if (event.key === "Escape") {
-        closeViewer();
-      }
-      if (event.key === "ArrowRight") {
-        showNextViewerImage();
-      }
-      if (event.key === "ArrowLeft") {
-        showPrevViewerImage();
-      }
-      return;
-    }
-
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && (!viewer || viewer.hidden)) {
       closeModal();
     }
   });
-
-  viewerCloseButtons.forEach((button) => {
-    button.addEventListener("click", closeViewer);
-  });
-
-  if (viewerNextButton) {
-    viewerNextButton.addEventListener("click", showNextViewerImage);
-  }
-
-  if (viewerPrevButton) {
-    viewerPrevButton.addEventListener("click", showPrevViewerImage);
-  }
 
   window.addEventListener("popstate", () => {
     if (isNavigatingHistory) {

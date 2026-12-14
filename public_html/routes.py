@@ -11,15 +11,16 @@ import struct
 import time
 import xml.etree.ElementTree as ET
 from datetime import datetime
-from urllib.parse import urlencode, urljoin
+from urllib.parse import quote, urlencode, urljoin
 from pathlib import Path
+from html import escape, unescape
 
 from flask import current_app, g, has_request_context, abort, jsonify, make_response, redirect, render_template, request, send_file, session, url_for
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from markdown import Markdown
 from werkzeug.utils import secure_filename
 from storage import transaction, read_json, write_json, content_revision
-from image_utils import validate_image, thumbnail_path, prepare_thumbnail
+from image_utils import prepare_responsive_image, prepare_thumbnail, responsive_image_metadata, thumbnail_path, validate_image
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -34,7 +35,7 @@ GPX_ROUTES_DIR = DATA_DIR / "gpx_routes"
 MOUNTAIN_PEAKS_GPX_PATH = DATA_DIR / "mountain_peaks.gpx"
 SUPPORTED_LANGS = ("ru", "en")
 COLLECTION_LABEL_LANGS = ("ru", "en")
-SITE_VERSION = "1.1.9"
+SITE_VERSION = "1.1.35"
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 ADMIN_TOTP_SECRET = os.getenv("ADMIN_TOTP_SECRET", "")
 TOTP_INTERVAL_SECONDS = 30
@@ -148,6 +149,36 @@ def load_markdown(path):
     return meta, normalize_html(html)
 
 
+def image_attributes(filename, sizes="auto, 100vw"):
+    metadata = responsive_image_metadata(filename)
+    if not metadata:
+        return {}
+    return {
+        "width": metadata["width"],
+        "height": metadata["height"],
+        "srcset": ", ".join(
+            f"/static/{quote(path, safe='/')}?v={SITE_VERSION} {width}w"
+            for width, path in metadata["candidates"]
+        ),
+        "sizes": sizes,
+    }
+
+
+def add_markdown_image_variants(match):
+    tag = match[0]
+    if re.search(r"\b(?:srcset|width|height|sizes)\s*=", tag):
+        return tag
+    src = re.search(r"\bsrc=[\"']([^\"']+)[\"']", tag)
+    if not src or not src[1].startswith("/static/"):
+        return tag
+    sizes = "(max-width: 760px) 100vw, 760px"
+    if re.search(r"\bloading=[\"']lazy[\"']", tag):
+        sizes = f"auto, {sizes}"
+    attrs = image_attributes(unescape(src[1]), sizes)
+    serialized = "".join(f' {key}="{escape(str(value), quote=True)}"' for key, value in attrs.items())
+    return tag[:4] + serialized + tag[4:]
+
+
 def normalize_html(html):
     # Keep markdown media paths absolute so they work on nested URLs.
     html = re.sub(r'((?:src|href)=["\'])static/', r"\1/static/", html)
@@ -162,7 +193,7 @@ def normalize_html(html):
     )
     # Improve loading behavior for article images.
     html = re.sub(r"<img(?![^>]*\bloading=)", '<img loading="lazy" decoding="async"', html)
-    return html
+    return re.sub(r"<img\b[^>]*>", add_markdown_image_variants, html)
 
 
 def strip_html(text):
@@ -231,7 +262,9 @@ def build_city_gallery(city_slug):
         gallery.append(
             {
                 "thumb": f"/static/{thumb_path}?v={SITE_VERSION}",
+                "image_attrs": image_attributes(f"img/cities/{city_slug}/{thumb_file}", "auto, 25vw"),
                 "full": f"/static/img/cities/{city_slug}/{image}?v={SITE_VERSION}",
+                "full_srcset": image_attributes(f"img/cities/{city_slug}/{image}").get("srcset", ""),
             }
         )
     return gallery
@@ -312,21 +345,32 @@ def parse_city_form_location(value):
     return parse_city_location(parts)
 
 
+def localized_city_names(city, lang):
+    suffix = "_en" if lang == "en" else ""
+    return {
+        "name": city[f"name{suffix}"],
+        "country": city[f"country{suffix}"],
+    }
+
+
 def build_city_cards(cities, lang):
     cards = []
     for city in cities:
         images = [name for name in list_city_images(city["slug"]) if "_thumbnail" not in name]
         thumb_path = ""
+        image_attrs = {}
         if images:
-            path = thumbnail_path(f"img/cities/{city['slug']}/{images[0]}")
+            relative = f"img/cities/{city['slug']}/{images[0]}"
+            path = thumbnail_path(relative)
+            image_attrs = image_attributes(relative, "auto, (max-width: 900px) 40vw, 180px")
             thumb_path = f"/static/{path}?v={SITE_VERSION}"
         cards.append(
             {
                 "slug": city["slug"],
-                "name": city["name"],
-                "country": city["country"],
+                **localized_city_names(city, lang),
                 "coords": [city["location"]["lat"], city["location"]["lng"]],
                 "thumb": thumb_path,
+                "image_attrs": image_attrs,
                 "count": len(images),
             }
         )
@@ -414,6 +458,7 @@ def save_uploaded_city_image(upload, city_slug):
         resolved = destination.resolve()
         if resolved.is_relative_to(static_dir):
             relative = resolved.relative_to(static_dir).as_posix()
+            prepare_responsive_image(relative)
             prepared = prepare_thumbnail(relative)
             if prepared != relative:
                 paths.append(BASE_DIR / "static" / prepared)
@@ -786,6 +831,7 @@ def save_uploaded_post_cover(upload, slug):
         resolved = destination.resolve()
         if resolved.is_relative_to(static_dir):
             relative = resolved.relative_to(static_dir).as_posix()
+            prepare_responsive_image(relative)
             prepared = prepare_thumbnail(relative, size=(960, 480))
             if prepared != relative:
                 paths.append(BASE_DIR / "static" / prepared)
@@ -1236,6 +1282,7 @@ def save_uploaded_collection_images(files):
                 handle.write(raw)
             if destination.resolve().is_relative_to((BASE_DIR / 'static').resolve()):
                 relative = destination.resolve().relative_to((BASE_DIR / 'static').resolve()).as_posix()
+                prepare_responsive_image(relative)
                 prepared = prepare_thumbnail(relative)
                 if prepared != relative:
                     paths.append(BASE_DIR / 'static' / prepared)
@@ -1773,6 +1820,7 @@ def register_routes(app):
             "site_version": SITE_VERSION,
             "analytics_enabled": current_app.config["APP_ENV"] == "production" and not request.path.startswith("/admin"),
             "asset_url": lambda filename: url_for("static", filename=filename, v=SITE_VERSION),
+            "image_attributes": image_attributes,
             "thumbnail_url": lambda filename: url_for("static", filename=thumbnail_path(filename), v=SITE_VERSION),
             "absolute_url": lambda value: urljoin(base_url + "/", value),
             "supported_langs": SUPPORTED_LANGS,
@@ -2590,6 +2638,7 @@ def register_routes(app):
 
     @app.get("/api/cities/<city_slug>")
     def city_data(city_slug):
+        lang = get_lang(get_translations())
         cities_data = get_cities()
         city_item = next((c for c in cities_data if c["slug"] == city_slug), None)
         if not city_item:
@@ -2597,8 +2646,7 @@ def register_routes(app):
         return jsonify(
             {
                 "slug": city_item["slug"],
-                "name": city_item["name"],
-                "country": city_item["country"],
+                **localized_city_names(city_item, lang),
                 "gallery": build_city_gallery(city_slug),
             }
         )
@@ -2718,6 +2766,7 @@ def register_routes(app):
         city_item = next((c for c in cities_data if c["slug"] == city_slug), None)
         if not city_item:
             abort(404)
+        names = localized_city_names(city_item, lang)
         gallery = build_city_gallery(city_slug)
         return render_template(
             "pages/city.html",
@@ -2725,17 +2774,17 @@ def register_routes(app):
             lang=lang,
             city={
                 "slug": city_item["slug"],
-                "name": city_item["name"],
-                "country": city_item["country"],
+                "location": city_item["location"],
+                **names,
             },
             gallery=gallery,
             total=len(gallery),
-            title=f"{city_item['name']} | {translations[lang]['labels']['cities']}",
-            description=f"{city_item['name']}, {city_item['country']}",
+            title=f"{names['name']} | {translations[lang]['labels']['cities']}",
+            description=f"{names['name']}, {names['country']}",
             breadcrumbs=[
                 {"name": translations[lang]["site"]["title"], "url": "/"},
                 {"name": translations[lang]["labels"]["cities"], "url": "/cities"},
-                {"name": city_item["name"], "url": f"/cities/{city_slug}"},
+                {"name": names["name"], "url": f"/cities/{city_slug}"},
             ],
         )
 

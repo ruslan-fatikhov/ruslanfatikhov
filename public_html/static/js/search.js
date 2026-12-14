@@ -1,30 +1,41 @@
 (() => {
   const openButton = document.querySelector("[data-action='open-search']");
-  const closeButton = document.querySelector("[data-action='close-search']");
   const panel = document.querySelector("[data-search]");
   const input = document.querySelector("[data-search-input]");
   const results = document.querySelector("[data-search-results]");
   let indexPromise = null;
   let generation = 0;
 
+  if (!openButton || !panel || !input || !results) {
+    return;
+  }
+
+  const sheetPanel = panel.querySelector(".sheet__panel");
   const openSearch = () => {
-    if (!panel) {
-      return;
-    }
     panel.hidden = false;
     window.siteDialogs.open(panel);
     input.focus();
+    // Commit the closed style before starting the sheet transition.
+    sheetPanel.getBoundingClientRect();
+    panel.dataset.open = "true";
   };
 
-  const closeSearch = () => {
-    if (!panel) {
+  const closeSearch = async () => {
+    if (panel.dataset.open !== "true") {
       return;
     }
-    generation += 1;
+
+    const closingGeneration = ++generation;
+    panel.dataset.open = "false";
+    await Promise.allSettled(sheetPanel.getAnimations().map((animation) => animation.finished));
+    if (generation !== closingGeneration || panel.dataset.open === "true") {
+      return;
+    }
+
     panel.hidden = true;
     window.siteDialogs.close(panel);
     input.value = "";
-    results.innerHTML = "";
+    results.replaceChildren();
   };
 
   const fetchIndex = () => {
@@ -95,22 +106,15 @@
     }
   };
 
-  if (openButton) {
-    openButton.addEventListener("click", openSearch);
-  }
-  if (closeButton) {
-    closeButton.addEventListener("click", closeSearch);
-  }
-  if (panel) {
-    panel.addEventListener("click", (event) => {
-      if (event.target === panel) {
-        closeSearch();
-      }
-    });
-  }
-  if (input) {
-    input.addEventListener("input", handleInput);
-  }
+  openButton.addEventListener("click", openSearch);
+  panel.querySelectorAll("[data-search-close]").forEach((button) => {
+    button.addEventListener("click", closeSearch);
+  });
+  input.addEventListener("input", (event) => {
+    if (panel.dataset.open === "true") {
+      handleInput(event);
+    }
+  });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {

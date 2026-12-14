@@ -48,6 +48,12 @@ python app.py
 
 Используйте новое `.venv`: старое окружение `venv`, перенесённое вместе с проектом, может содержать файлы с меткой карантина macOS.
 
+## Responsive images
+
+Run `python scripts/prepare_images.py --responsive` from `public_html` after copying images to a deployment or adding them manually. Prepared WebP sizes are stored in `static/img/thumbnails` alongside the existing thumbnails. Image uploads through the admin forms prepare their responsive sizes automatically.
+
+Public pages use native `srcset` and `sizes`. Local images without prepared sizes and external or animated images use their existing source.
+
 ## Local config
 
 The app reads local environment variables from `.env` in the project root.
@@ -92,7 +98,7 @@ After upload/update files, reload the site in Timeweb panel.
 
 Команда создаёт WebP обложек опубликованных постов (вписывание в 960×480 без обрезки), одну обложку на город и миниатюры книг/коллекций. `--galleries` дополнительно обрабатывает все фотографии городов. Оригиналы не изменяются. Загрузка через админку сразу подготавливает миниатюру вне транзакции; при конфликте revision новые файлы удаляются. При отсутствии производного файла сайт использует оригинал. Ключ миниатюры учитывает размер и mtime исходника: после копирования исходников с новыми временными метками повторите подготовку.
 
-Inter 4.1 хранится в `static/fonts` (400, 500, 600, 700, normal); лицензия SIL OFL — `static/fonts/LICENSE.txt`. Источник: https://github.com/rsms/inter/releases/tag/v4.1. CDN шрифтов не используется.
+Allo 1.2.4 хранится в `static/fonts` (переменный вес 100–900, normal); лицензия SIL OFL — `static/fonts/Allo-LICENSE.txt`. Источник: https://github.com/joshpuckett/allo. CDN шрифтов не используется.
 
 Карты используют общий загрузчик `static/js/maplibre-openfreemap.js`: MapLibre GL JS и стиль OpenFreeMap Liberty (`https://tiles.openfreemap.org/styles/liberty`). Токен не нужен. При ошибке сети список городов остаётся доступным, карта показывает сообщение.
 

@@ -1,0 +1,117 @@
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+}
+
+.sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: rgb(0 0 0 / 32%);
+  cursor: pointer;
+}
+
+.sheet__panel {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  width: min(1200px, calc(100% - 2 * var(--space-3)));
+  height: fit-content;
+  min-height: 60dvh;
+  max-height: 90dvh;
+  padding: var(--space-3);
+  gap: var(--space-3);
+  border-radius: var(--space-2);
+  background: var(--bg);
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  transform: translateY(24px);
+  transition: transform 220ms ease, opacity 220ms ease;
+}
+
+.sheet[data-open="true"] .sheet__panel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sheet__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sheet__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.sheet__close {
+  flex: none;
+}
+
+.sheet__meta {
+  margin-top: 4px;
+  color: var(--text2);
+}
+
+.sheet__content {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow: auto;
+}
+
+.sheet__content > :is(p, ul, dl) {
+  margin: 0;
+}
+
+.sheet__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.sheet__grid .gallery__item {
+  overflow: hidden;
+  border-radius: var(--radius-1);
+}
+
+.sheet__grid .gallery__item img {
+  display: block;
+  object-fit: cover;
+}
+
+.sheet__status {
+  display: grid;
+  min-height: 160px;
+  place-items: center;
+  color: var(--text2);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .sheet__panel {
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    min-height: min(60dvh, 720px);
+    max-height: min(78dvh, 720px);
+    border-radius: var(--space-2) var(--space-2) 0 0;
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet__panel {
+    transition: none;
+  }
+}

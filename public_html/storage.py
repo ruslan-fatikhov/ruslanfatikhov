@@ -1,11 +1,16 @@
 """Atomic JSON storage and a reentrant, cross-process transaction lock."""
-import fcntl
 import json
 import os
 import tempfile
 import threading
 from contextlib import contextmanager
 from pathlib import Path
+
+if os.name == 'nt':
+    import msvcrt
+else:
+    import fcntl
+
 
 DATA_DIR = Path(__file__).resolve().parent / 'data'
 _mutex = threading.RLock()
@@ -24,13 +29,21 @@ def transaction():
             return
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         with (DATA_DIR / '.write.lock').open('a') as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+            if os.name == 'nt':
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+            else:
+                fcntl.flock(lock, fcntl.LOCK_EX)
             _state.depth = 1
             try:
                 yield
             finally:
                 _state.depth = 0
-                fcntl.flock(lock, fcntl.LOCK_UN)
+                if os.name == 'nt':
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(lock, fcntl.LOCK_UN)
 
 
 def read_json(filename):

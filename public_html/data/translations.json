@@ -40,7 +40,7 @@
       "photo": "Фото",
       "favorite": "Избранное",
       "search_query": "Введите запрос",
-      "search_articles": "Поиск по статьям",
+      "search_articles": "Поиск",
       "open_image": "Открыть изображение: {name}",
       "peaks": "Вершин: {count}",
       "routes": "Маршрутов: {count}",
@@ -58,7 +58,7 @@
       "en": "Eng"
     },
     "placeholders": {
-      "search": "Поиск по статьям"
+      "search": "Поиск"
     },
     "errors": {
       "not_found": "Страница не найдена",
@@ -127,8 +127,8 @@
       "next_image": "Next image",
       "photo": "Photo",
       "favorite": "Favorite",
-      "search_query": "Enter a query",
-      "search_articles": "Search articles",
+      "search_query": "",
+      "search_articles": "Search",
       "open_image": "Open image: {name}",
       "peaks": "Peaks: {count}",
       "routes": "Routes: {count}",

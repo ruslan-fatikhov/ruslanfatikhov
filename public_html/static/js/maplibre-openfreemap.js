@@ -55,6 +55,7 @@ window.OpenFreeMap = (() => {
       style: options.style || STYLE_URL,
       center: options.center || [76.945, 43.2389],
       zoom: options.zoom ?? 10,
+      interactive: options.interactive ?? true,
     });
     if (options.navigationControl !== false) {
       map.addControl(new maplibregl.NavigationControl(), options.navigationPosition || "top-right");

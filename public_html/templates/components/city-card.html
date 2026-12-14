@@ -1,5 +1,5 @@
 <a
-  href="/cities/{{ city.slug }}"
+  href="{{ url_for('city', city_slug=city.slug, lang=lang) }}"
   class="city_list_cell"
   data-city-card
   data-lat="{{ city.coords[0] }}"
@@ -12,7 +12,7 @@
 >
   {% if city.thumb %}
   <div class="card__media">
-    <img src="{{ city.thumb }}" alt="{{ city.name }}">
+    <img src="{{ city.thumb }}" alt="{{ city.name }}" loading="lazy" decoding="async"{{ city.image_attrs|xmlattr }}>
     <span class="city_badge">{{ city.count }}</span>
   </div>
   {% endif %}

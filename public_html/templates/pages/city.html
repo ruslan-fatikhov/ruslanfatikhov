@@ -1,17 +1,33 @@
 {% extends "layout.html" %}
+{% from "components/gallery-nav.html" import gallery_nav %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ asset_url('css/cities.css') }}">
+{% endblock %}
 
 {% block content %}
 <section class="city">
-  <div class="city__header">
-    <h1 class="page-title">{{ city.name }}</h1>
-    <div class="city__meta">{{ city.country }}</div>
+  <div class="city__hero">
+    <div class="city__map" data-city-detail-map data-lat="{{ city.location.lat }}" data-lng="{{ city.location.lng }}"></div>
+    <div class="city__map-info">
+      <button class="city__map-info-button" type="button" data-city-map-info aria-expanded="false" aria-controls="city-map-info-toast" aria-label="{{ 'Источники карты' if lang == 'ru' else 'Map attribution' }}" hidden>
+        <svg width="20" height="20" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-slot="icon">
+          <path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm8.706-1.442c1.146-.573 2.437.463 2.126 1.706l-.709 2.836.042-.02a.75.75 0 0 1 .67 1.34l-.04.022c-1.147.573-2.438-.463-2.127-1.706l.71-2.836-.042.02a.75.75 0 1 1-.671-1.34l.041-.022ZM12 9a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd"/>
+        </svg>
+      </button>
+      <div class="city__map-info-toast" id="city-map-info-toast" data-city-map-info-toast hidden></div>
+    </div>
+    <div class="city__header">
+      <h1 class="page-title">{{ city.name }}</h1>
+      <p>{{ city.country }}</p>
+    </div>
   </div>
 
   <div class="gallery" data-gallery>
     <div class="gallery__grid">
       {% for item in gallery %}
-        <button class="gallery__item" data-full="{{ item.full }}">
-          <img src="{{ item.thumb }}" alt="{{ city.name }} {{ t.labels.photo }} {{ loop.index }}" loading="lazy" decoding="async">
+        <button class="gallery__item" data-full="{{ item.full }}" data-full-srcset="{{ item.full_srcset }}">
+          <img src="{{ item.thumb }}"{{ item.image_attrs|xmlattr }} alt="{{ city.name }} {{ t.labels.photo }} {{ loop.index }}" loading="lazy" decoding="async">
         </button>
       {% endfor %}
     </div>
@@ -20,17 +36,18 @@
 
 <div class="gallery-viewer" data-gallery-viewer role="dialog" aria-modal="true" aria-label="{{ t.labels.view_image }}" hidden>
   <div class="gallery-viewer__overlay" data-gallery-close></div>
-  <button class="gallery-viewer__close" data-gallery-close>✕</button>
-  <button class="gallery-viewer__nav" data-gallery-prev>‹</button>
+  <button class="btn_icon" data-gallery-close aria-label="{{ t.labels.close_image }}" type="button"><span class="allo-icon" aria-hidden="true">&#x2715;</span></button>
+  {{ gallery_nav('prev', t.labels.previous_image) }}
   <img class="gallery-viewer__image" data-gallery-image alt="">
-  <button class="gallery-viewer__nav" data-gallery-next>›</button>
+  {{ gallery_nav('next', t.labels.next_image) }}
   <div class="gallery-viewer__footer">
-    <div class="gallery-viewer__count" data-gallery-count></div>
-    <a class="button" data-gallery-download download data-i18n="buttons.download">{{ t.buttons.download }}</a>
+    <div class="gallery-viewer__thumbnails" data-gallery-thumbnails></div>
   </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
+  <script src="{{ asset_url('js/maplibre-openfreemap.js') }}" defer></script>
+  <script src="{{ asset_url('js/city-detail-map.js') }}" defer></script>
   <script src="{{ asset_url('js/gallery.js') }}" defer></script>
 {% endblock %}

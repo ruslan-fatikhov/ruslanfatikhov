@@ -1,34 +1,13 @@
 @font-face {
-  font-family: "Inter";
+  font-family: "Allo";
+  src: url("../fonts/AlloVariableFriendly.woff2?v=1.2.4") format("woff2");
   font-style: normal;
-  font-weight: 400;
+  font-weight: 100 900;
   font-display: swap;
-  src: url("../fonts/Inter-Regular.woff2?v=4.1") format("woff2");
-}
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("../fonts/Inter-Medium.woff2?v=4.1") format("woff2");
-}
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("../fonts/Inter-SemiBold.woff2?v=4.1") format("woff2");
-}
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("../fonts/Inter-Bold.woff2?v=4.1") format("woff2");
 }
 
 body {
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Allo", system-ui, sans-serif;
   color: var(--text);
   line-height: 1.6;
 }
@@ -136,4 +115,40 @@ a{
  .article h1, .collection_page h1{
     font-size: 2em; 
   }
+}
+
+.allo-icon,
+.maplibregl-ctrl button .maplibregl-ctrl-icon::before {
+  font-family: "Allo", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.allo-icon--favorite {
+  color: #b87800;
+  font-size: 20px;
+}
+
+.maplibregl-ctrl button:is(.maplibregl-ctrl-zoom-in, .maplibregl-ctrl-zoom-out, .maplibregl-ctrl-compass) .maplibregl-ctrl-icon {
+  display: grid;
+  place-items: center;
+  background-image: none;
+}
+
+.maplibregl-ctrl button .maplibregl-ctrl-icon::before {
+  color: #333;
+  font-size: 19px;
+}
+
+.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon::before {
+  content: "+";
+}
+
+.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon::before {
+  content: "\2212";
+}
+
+.maplibregl-ctrl-compass .maplibregl-ctrl-icon::before {
+  content: "\25B2";
 }

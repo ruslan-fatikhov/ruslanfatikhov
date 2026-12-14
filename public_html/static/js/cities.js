@@ -30,6 +30,7 @@
   });
 
   const sheet = document.querySelector("[data-city-sheet]");
+  const viewer = document.querySelector("[data-gallery-viewer]");
   const sheetTitle = document.getElementById("city-sheet-title");
   const sheetCountry = document.querySelector("[data-city-sheet-country]");
   const sheetGallery = document.querySelector("[data-city-sheet-gallery]");
@@ -53,19 +54,22 @@
   const renderGallery = (city) => {
     sheetGallery.replaceChildren();
     const grid = document.createElement("div");
-    grid.className = "gallery__grid city-sheet__grid";
+    grid.className = "sheet__grid";
 
     city.gallery.forEach((item, index) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "gallery__item";
       button.dataset.full = item.full;
+      button.dataset.fullSrcset = item.full_srcset || "";
 
       const image = document.createElement("img");
-      image.src = item.thumb;
       image.alt = `${city.name} photo ${index + 1}`;
       image.loading = "lazy";
       image.decoding = "async";
+      const attrs = item.image_attrs || {};
+      for (const [name, value] of Object.entries(attrs)) image.setAttribute(name, value);
+      image.src = item.thumb;
       button.appendChild(image);
       grid.appendChild(button);
     });
@@ -76,7 +80,7 @@
   const renderMessage = (message) => {
     sheetGallery.replaceChildren();
     const status = document.createElement("div");
-    status.className = "city-sheet__status";
+    status.className = "sheet__status";
     status.setAttribute("role", "status");
     status.textContent = message;
     sheetGallery.appendChild(status);
@@ -86,7 +90,8 @@
     if (cityDetails.has(slug)) {
       return cityDetails.get(slug);
     }
-    const response = await fetch(`/api/cities/${encodeURIComponent(slug)}`, {
+    const params = new URLSearchParams({ lang: document.documentElement.lang });
+    const response = await fetch(`/api/cities/${encodeURIComponent(slug)}?${params}`, {
       headers: { Accept: "application/json" },
     });
     if (!response.ok) {
@@ -116,6 +121,7 @@
     if (options.pushState !== false) {
       const url = new URL(window.location.href);
       url.pathname = `/cities/${slug}`;
+      url.searchParams.set("lang", document.documentElement.lang);
       window.history.pushState({ citySheet: slug }, "", url);
     }
 
@@ -159,13 +165,14 @@
         return;
       }
       event.preventDefault();
+      window.dispatchEvent(new CustomEvent("city:focus", { detail: { slug: card.dataset.slug } }));
       openCitySheet(card.dataset.slug);
     });
   });
 
   closeButtons.forEach((button) => button.addEventListener("click", () => closeCitySheet()));
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && (!viewer || viewer.hidden)) {
       closeCitySheet();
     }
   });

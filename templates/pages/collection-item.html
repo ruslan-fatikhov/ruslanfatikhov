@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+{% from "components/gallery-nav.html" import gallery_nav %}
+
+{% block content %}
+<section class="article">
+  <div class="mt4 mb4">
+    <p><a class="link" href="/collections/{{ collection.id }}"><span class="allo-icon" aria-hidden="true">&#x2190;</span> {{ collection.title }}</a></p>
+    <h1>{{ item.title }}</h1>
+  </div>
+
+  {% if item.image_path %}
+    <div class="collection-hero mb4">
+      <img src="{{ asset_url(item.image_path) }}"{{ image_attributes(item.image_path, "auto, 760px")|xmlattr }} alt="{{ item.title }}" loading="lazy" decoding="async">
+    </div>
+  {% endif %}
+
+  {% if item.gallery|length > 1 %}
+    <div class="gallery mb4" data-gallery>
+      <div class="gallery__grid collection-gallery">
+        {% for image_path in item.gallery %}
+          <button class="gallery__item" type="button" data-full="{{ asset_url(image_path) }}" data-full-srcset="{{ image_attributes(image_path).get('srcset', '') }}">
+            <img src="{{ asset_url(image_path) }}"{{ image_attributes(image_path, "auto, 25vw")|xmlattr }} alt="{{ item.title }} photo {{ loop.index }}" loading="lazy" decoding="async">
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="gallery-viewer" data-gallery-viewer role="dialog" aria-modal="true" aria-label="{{ t.labels.view_image }}" hidden>
+      <div class="gallery-viewer__overlay" data-gallery-close></div>
+      <button class="btn_icon" data-gallery-close aria-label="{{ t.labels.close_image }}" type="button"><span class="allo-icon" aria-hidden="true">&#x2715;</span></button>
+      {{ gallery_nav('prev', t.labels.previous_image) }}
+      <img class="gallery-viewer__image" data-gallery-image alt="">
+      {{ gallery_nav('next', t.labels.next_image) }}
+      <div class="gallery-viewer__footer">
+        <div class="gallery-viewer__thumbnails" data-gallery-thumbnails></div>
+        <a class="button" data-gallery-download download data-i18n="buttons.download">{{ t.buttons.download }}</a>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if item.fields %}
+    <div class="collection-fields">
+      {% for field in item.fields %}
+        <div class="collection-fields__row">
+          <dt>{{ field.label }}</dt>
+          <dd>{{ field.value }}</dd>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>{{ t.pages.item_fields_empty }}</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+  {% if item.gallery|length > 1 %}
+  <script src="{{ asset_url('js/gallery.js') }}" defer></script>
+  {% endif %}
+{% endblock %}

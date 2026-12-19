@@ -1,0 +1,12 @@
+<footer class="footer">
+
+
+  <div class="hgrid gap4 mt4">
+    {% for link in site_footer.links %}
+      <a class="link black" href="{{ link.url }}" rel="noopener" target="_blank">{{ link.label }}</a>
+    {% endfor %}
+  </div>
+
+  <p>© {{ site_footer.copyright_year }} · {{ site_version }}</p>
+  <a class="black" href="mailto:{{ site_footer.email }}">{{ site_footer.email }}</a>
+</footer>

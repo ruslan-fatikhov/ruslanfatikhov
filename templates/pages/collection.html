@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+{% from "components/gallery-nav.html" import gallery_nav %}
+{% from "components/sheet.html" import sheet with context %}
+
+{% block content %}
+<section
+  class="collection_page"
+  data-collection-title="{{ collection.title }}"
+  data-collection-page
+  data-collection-base-url="/collections/{{ collection.id }}"
+  data-initial-item-id="{{ initial_item_id or '' }}"
+>
+  <div class="mt4 mb4">
+    <h2>
+      <a class="border" href="/collections">{{ t.pages.collections }}</a>
+      <span class="border">/</span>
+      {{ collection.title }}
+    </h2>
+  </div>
+
+  {% if collection.cover_path %}
+    <div class="collection-hero mb4">
+      <img src="{{ thumbnail_url(collection.cover_path) }}"{{ image_attributes(collection.cover_path, "auto, 1200px")|xmlattr }} alt="{{ collection.title }}" loading="lazy" decoding="async">
+    </div>
+  {% endif %}
+
+  {% if collection['items'] %}
+    <div class="collections__grid">
+      {% for item in collection['items'] %}
+        <a
+          href="/collections/{{ collection.id }}/{{ item.id }}?lang={{ lang }}"
+          class="collection-card"
+          data-collection-item-trigger
+          data-item-id="{{ item.id }}"
+        >
+          {% if item.image_path %}
+            <img
+              class="collection-card__cover"
+              src="{{ thumbnail_url(item.image_path) }}"{{ image_attributes(item.image_path, "auto, 400px")|xmlattr }}
+              alt="{{ item.title }}"
+              loading="lazy"
+              decoding="async"
+            >
+          {% else %}
+            <div class="collection-card__placeholder">{{ loop.index }}</div>
+          {% endif %}
+          <div class="collection-card__body">
+            <h3 class="black">{{ item.title }}</h3>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="collection-card collection-card--empty">
+      <div class="collection-card__body">
+        <h2>{{ t.pages.collection_empty }}</h2>
+      </div>
+    </div>
+  {% endif %}
+
+  {% call sheet('data-collection-modal', 'data-collection-close', 'collection-modal-title') %}
+    <div class="sheet__grid" data-collection-gallery data-gallery hidden></div>
+    <dl class="collection-fields" data-collection-fields hidden></dl>
+  {% endcall %}
+
+  <div class="gallery-viewer" data-gallery-viewer role="dialog" aria-modal="true" aria-label="{{ t.labels.view_image }}" hidden>
+    <div class="gallery-viewer__overlay" data-gallery-close></div>
+    <button class="btn_icon" type="button" aria-label="{{ t.labels.close_image }}" data-gallery-close>
+      <span class="allo-icon" aria-hidden="true">&#x2715;</span>
+    </button>
+    {{ gallery_nav('prev', t.labels.previous_image) }}
+    <img class="gallery-viewer__image" data-gallery-image alt="">
+    {{ gallery_nav('next', t.labels.next_image) }}
+    <div class="gallery-viewer__footer">
+      <div class="gallery-viewer__thumbnails" data-gallery-thumbnails></div>
+    </div>
+  </div>
+
+  <script id="collection-items-data" type="application/json">
+    [
+      {% for item in collection['items'] %}
+        {
+          "id": {{ item.id | tojson }},
+          "title": {{ item.title | tojson }},
+          "image_path": {{ (asset_url(item.image_path) if item.image_path else "") | tojson }},
+          "thumbnails": [{% for image_path in item.gallery %}{{ thumbnail_url(image_path)|tojson }}{% if not loop.last %},{% endif %}{% endfor %}],
+          "responsive": [{% for image_path in item.gallery %}{{ image_attributes(image_path)|tojson }}{% if not loop.last %},{% endif %}{% endfor %}],
+          "gallery": [
+            {% for image_path in item.gallery %}
+              {{ asset_url(image_path) | tojson }}{% if not loop.last %},{% endif %}
+            {% endfor %}
+          ],
+          "fields": [
+            {% for field in item.fields %}
+              {
+                "label": {{ field.label | tojson }},
+                "value": {{ field.value | tojson }}
+              }{% if not loop.last %},{% endif %}
+            {% endfor %}
+          ]
+        }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ]
+  </script>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{{ asset_url('js/collections.js') }}" defer></script>
+  <script src="{{ asset_url('js/gallery.js') }}" defer></script>
+{% endblock %}

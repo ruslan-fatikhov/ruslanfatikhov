@@ -1,0 +1,50 @@
+{
+  "version": "1.1.38",
+  "header": {
+    "links": [
+      {
+        "path": "/cities",
+        "label": {
+          "ru": "Города",
+          "en": "Cities"
+        }
+      }
+    ]
+  },
+  "footer": {
+    "copyright_year": 2026,
+    "email": "hello@ruslanfatikhov.ru",
+    "links": [
+      {
+        "label": "Telegram",
+        "url": "https://t.me/ruslanfatixov"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://instagram.com/ruslanfatixov"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/ruslan-fatikhov/"
+      }
+    ]
+  },
+  "locales": {
+    "ru": {
+      "site_name": "Руслан Фатихов",
+      "home": {
+        "title": "Руслан Фатихов",
+        "description": "Личный сайт и портфолио",
+        "subtitle": "Дизайнер цифровых продуктов"
+      }
+    },
+    "en": {
+      "site_name": "Ruslan Fatikhov",
+      "home": {
+        "title": "Ruslan Fatikhov",
+        "description": "Personal site and portfolio",
+        "subtitle": "Digital product designer"
+      }
+    }
+  }
+}

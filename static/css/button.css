@@ -1,0 +1,53 @@
+button{
+  background: none;
+  border: none;
+}
+
+.ghost {
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ghost:hover,
+.ghost:focus-visible {
+  background: var(--bg-hover);
+}
+
+.btn_icon{
+  width: 48px;
+  height: 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border-radius: var(--space-2);
+  cursor: pointer;
+}
+
+.btn_icon:hover{
+  background: var(--bg-hover);
+}
+
+
+.btn_shadow{
+  filter: drop-shadow(0,0,5,5);
+}
+
+.btn_icon .allo-icon,
+.gallery-viewer .allo-icon {
+  font-size: 24px;
+}
+
+
+.chip[data-active="true"] {
+  background: var(--accent);
+  color: var(--text);
+  border-color: transparent;
+}
+
+.link{
+  text-decoration: dashed !important;
+}

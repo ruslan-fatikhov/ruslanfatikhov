@@ -1,0 +1,147 @@
+{% extends "layout.html" %}
+{% from "components/sheet.html" import sheet with context %}
+
+{% block content %}
+<section class="admin-books">
+  <div class="admin-books__toolbar">
+    <a class="button" href="/admin">Назад</a>
+    <button class="button" type="button" data-add-feed-row>Добавить проект</button>
+  </div>
+
+  {% if error %}
+    <p class="admin-books__alert admin-books__alert--error">{{ error }}</p>
+  {% endif %}
+  {% if saved %}
+    <p class="admin-books__alert admin-books__alert--ok">Сохранено</p>
+  {% endif %}
+
+  <form class="admin-form" method="post" enctype="multipart/form-data" data-feed-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="revision" value="{{ revision }}">
+    <div class="admin-feed-list" data-feed-list></div>
+    <div class="admin-books__actions">
+      <button class="button" type="submit">Сохранить проекты</button>
+    </div>
+  </form>
+
+  {% call sheet('data-cover-modal', 'data-cover-close', 'cover-modal-title', 'Обложка проекта', opened=true) %}
+    <p>Технические требования к картинке:</p>
+    <ul>
+      <li>Рекомендуемый размер: 960×480 px.</li>
+      <li>Соотношение сторон: 2:1, без важного текста у краёв.</li>
+      <li>Форматы: JPG, PNG, WebP или GIF.</li>
+      <li>Максимальный размер файла: 12 МБ.</li>
+      <li>После сохранения файл станет cover для выбранного проекта.</li>
+    </ul>
+    <label class="admin-form__field">
+      <span>Файл обложки</span>
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-cover-file>
+    </label>
+  {% endcall %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+  const rows = {{ rows | tojson }};
+  const list = document.querySelector('[data-feed-list]');
+  const addButton = document.querySelector('[data-add-feed-row]');
+  const modal = document.querySelector('[data-cover-modal]');
+  const modalFile = document.querySelector('[data-cover-file]');
+  const esc = (value) =>
+    String(value ?? '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+
+  let nextIndex = 0;
+  let activeCoverInput = null;
+
+  function openCoverModal(input) {
+    activeCoverInput = input;
+    modalFile.value = '';
+    modal.hidden = false;
+  }
+
+  function closeCoverModal() {
+    modal.hidden = true;
+    activeCoverInput = null;
+    modalFile.value = '';
+  }
+
+  function renderRow(row = {}) {
+    const index = nextIndex;
+    nextIndex += 1;
+    const headline = row.headline || {};
+    const subline = row.subline || {};
+    const article = document.createElement('article');
+    article.className = 'admin-feed-card';
+    article.setAttribute('data-feed-row', '');
+    article.innerHTML = `
+      <div class="admin-feed-card__head">
+        <label class="admin-form__field">
+          <span>Slug</span>
+          <input type="text" name="slug-${index}" value="${esc(row.slug)}" placeholder="project-slug" pattern="[a-z0-9-]+">
+        </label>
+        <label class="admin-form__field">
+          <span>Дата</span>
+          <input type="text" name="date-${index}" value="${esc(row.date)}" placeholder="dd/mm/yyyy">
+        </label>
+        <label class="admin-feed-card__check">
+          <input type="checkbox" name="published-${index}" ${row.published !== false ? 'checked' : ''}>
+          <span>Опубликовано</span>
+        </label>
+        ${row.slug ? `<a class="button" href="${esc(row.preview_url || `/${row.slug}`)}">Паблик</a>` : ''}
+        <input type="file" name="cover-${index}" accept="image/jpeg,image/png,image/webp,image/gif" data-cover-input hidden>
+        <button class="button" type="button" data-cover-button>Добавить обложку</button>
+        <span class="admin-feed-card__cover-name" data-cover-name></span>
+        <button class="button" type="button" data-remove-feed-row>Удалить</button>
+      </div>
+      <div class="admin-feed-card__grid">
+        ${['ru', 'en'].map((lang) => `
+          <div class="admin-feed-card__lang">
+            <h2>${lang.toUpperCase()}</h2>
+            <label class="admin-form__field">
+              <span>Заголовок</span>
+              <input type="text" name="headline_${lang}-${index}" value="${esc(headline[lang])}">
+            </label>
+            <label class="admin-form__field">
+              <span>Описание</span>
+              <textarea name="subline_${lang}-${index}" rows="3">${esc(subline[lang])}</textarea>
+            </label>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    article.querySelector('[data-remove-feed-row]').addEventListener('click', () => article.remove());
+    article.querySelector('[data-cover-button]').addEventListener('click', () => {
+      openCoverModal(article.querySelector('[data-cover-input]'));
+    });
+    list.appendChild(article);
+  }
+
+  modal.querySelectorAll('[data-cover-close]').forEach((button) => {
+    button.addEventListener('click', closeCoverModal);
+  });
+
+  modalFile.addEventListener('change', () => {
+    if (!activeCoverInput || modalFile.files.length === 0) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(modalFile.files[0]);
+    activeCoverInput.files = transfer.files;
+    const row = activeCoverInput.closest('[data-feed-row]');
+    row.querySelector('[data-cover-name]').textContent = modalFile.files[0].name;
+    closeCoverModal();
+  });
+
+  addButton.addEventListener('click', () => renderRow({ published: true }));
+  if (rows.length === 0) {
+    renderRow({ published: true });
+  } else {
+    rows.forEach(renderRow);
+  }
+})();
+</script>
+{% endblock %}

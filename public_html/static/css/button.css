@@ -3,6 +3,18 @@ button{
   border: none;
 }
 
+.ghost {
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ghost:hover,
+.ghost:focus-visible {
+  background: var(--bg-hover);
+}
+
 .btn_icon{
   width: 48px;
   height: 48px;
@@ -12,17 +24,21 @@ button{
   justify-content: center;
   background: var(--bg);
   border-radius: var(--space-2);
+  cursor: pointer;
 }
+
+.btn_icon:hover{
+  background: var(--bg-hover);
+}
+
 
 .btn_shadow{
   filter: drop-shadow(0,0,5,5);
 }
 
-.btn_icon img{
-  border: none !important;
-  width: 24px !important;
-  height: 24px !important;
-  opacity: 0.5 !important;
+.btn_icon .allo-icon,
+.gallery-viewer .allo-icon {
+  font-size: 24px;
 }
 
 

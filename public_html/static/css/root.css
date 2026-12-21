@@ -19,9 +19,12 @@
 .mb4{margin-bottom: var(--space-4);}
 .mb5{margin-bottom: var(--space-5);}
 .mb6{margin-bottom: var(--space-6);}
+.pl3{padding-left: var(--space-3);}
+.pr3{padding-right: var(--space-3);}
 
 html[data-theme="light"] {
   --bg: #fefefe;
+  --bg-hover:#ededed;
   --surface: #fff;
   --bg-secondary: #ebe6e6;
   --text: #121212;
@@ -47,4 +50,12 @@ html[data-theme="dark"] {
   --border: rgba(0, 96, 160, 0.15);
 }
 
+.site-header__links,
+.gallery-viewer__thumbnails,
+.admin-books__table-wrap {
+  scrollbar-width: none;
+}
 
+::-webkit-scrollbar:horizontal {
+  height: 0;
+}

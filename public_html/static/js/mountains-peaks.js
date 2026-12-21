@@ -4,7 +4,7 @@ window.MountainsPeaksLayer = (() => {
   function popupHtml(peak) {
     const elevation = peak.elevation === null || peak.elevation === undefined ? "" : `<p>${Math.round(peak.elevation)} ${window.siteTranslations.labels.elevation_unit}</p>`;
     const date = peak.summitedAt ? `<p>${peak.summitedAt}</p>` : "";
-    return `<div class="mountains__popup"><h2>${escapeHtml(peak.name)}</h2>${elevation}${date}</div>`;
+    return `<div><h2>${escapeHtml(peak.name)}</h2>${elevation}${date}</div>`;
   }
 
   function escapeHtml(value) {
@@ -28,10 +28,17 @@ window.MountainsPeaksLayer = (() => {
       }
       const element = document.createElement("button");
       element.type = "button";
-      element.className = "mountains__peak-marker";
+      element.className = "map-pin map-pin--mountain";
       element.setAttribute("aria-label", peak.name);
+      element.dataset.label = peak.name;
+      const label = document.createElement("span");
+      label.className = "map-pin__label";
+      label.textContent = peak.name;
+      element.appendChild(label);
       const popup = new maplibregl.Popup({ offset: 18 }).setHTML(popupHtml(peak));
       const marker = new maplibregl.Marker({ element }).setLngLat([lng, lat]).setPopup(popup).addTo(map);
+      element.addEventListener("click", () => window.dispatchEvent(new CustomEvent("mountain-peak-click", { detail: peak })));
+      element.addEventListener("click", () => markers.forEach((item) => { item.getElement().style.opacity = item.getElement() === element ? "1" : "0.2"; }));
       markers.push(marker);
     });
   }

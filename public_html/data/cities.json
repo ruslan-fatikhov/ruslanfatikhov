@@ -6,7 +6,9 @@
       "lat": 39.92078350348896,
       "lng": 32.854047718792685
     },
-    "slug": "ankara"
+    "slug": "ankara",
+    "name_en": "Ankara",
+    "country_en": "Turkey"
   },
   {
     "name": "Казань",
@@ -15,7 +17,9 @@
       "lat": 55.790881084774696,
       "lng": 49.114546463350706
     },
-    "slug": "kazan"
+    "slug": "kazan",
+    "name_en": "Kazan",
+    "country_en": "Russia"
   },
   {
     "name": "Москва",
@@ -24,7 +28,9 @@
       "lat": 55.7504442701437,
       "lng": 37.6174490663615
     },
-    "slug": "moscow"
+    "slug": "moscow",
+    "name_en": "Moscow",
+    "country_en": "Russia"
   },
   {
     "name": "Санкт-Петербург",
@@ -33,7 +39,9 @@
       "lat": 59.94034726388128,
       "lng": 30.317383622072867
     },
-    "slug": "saintp"
+    "slug": "saintp",
+    "name_en": "Saint Petersburg",
+    "country_en": "Russia"
   },
   {
     "name": "Астана",
@@ -42,7 +50,9 @@
       "lat": 51.1694,
       "lng": 71.4491
     },
-    "slug": "astana"
+    "slug": "astana",
+    "name_en": "Astana",
+    "country_en": "Kazakhstan"
   },
   {
     "name": "Алматы",
@@ -51,7 +61,9 @@
       "lat": 43.2389,
       "lng": 76.8897
     },
-    "slug": "almaty"
+    "slug": "almaty",
+    "name_en": "Almaty",
+    "country_en": "Kazakhstan"
   },
   {
     "name": "Шымкент",
@@ -60,7 +72,9 @@
       "lat": 42.3417,
       "lng": 69.5901
     },
-    "slug": "shymkent"
+    "slug": "shymkent",
+    "name_en": "Shymkent",
+    "country_en": "Kazakhstan"
   },
   {
     "name": "Бишкек",
@@ -69,7 +83,9 @@
       "lat": 42.8746,
       "lng": 74.5698
     },
-    "slug": "bishkek"
+    "slug": "bishkek",
+    "name_en": "Bishkek",
+    "country_en": "Kyrgyzstan"
   },
   {
     "name": "Нижний Новгород",
@@ -78,7 +94,9 @@
       "lat": 56.2965,
       "lng": 43.9361
     },
-    "slug": "nn"
+    "slug": "nn",
+    "name_en": "Nizhny Novgorod",
+    "country_en": "Russia"
   },
   {
     "name": "Павлодар",
@@ -87,7 +105,9 @@
       "lat": 52.2871,
       "lng": 76.9674
     },
-    "slug": "pavlodar"
+    "slug": "pavlodar",
+    "name_en": "Pavlodar",
+    "country_en": "Kazakhstan"
   },
   {
     "name": "Пхукет",
@@ -96,7 +116,9 @@
       "lat": 7.8804,
       "lng": 98.3923
     },
-    "slug": "phuket"
+    "slug": "phuket",
+    "name_en": "Phuket",
+    "country_en": "Thailand"
   },
   {
     "name": "Паттайя",
@@ -105,7 +127,9 @@
       "lat": 12.9236,
       "lng": 100.8825
     },
-    "slug": "phattaya"
+    "slug": "phattaya",
+    "name_en": "Pattaya",
+    "country_en": "Thailand"
   },
   {
     "name": "Бангкок",
@@ -114,7 +138,9 @@
       "lat": 13.7563,
       "lng": 100.5018
     },
-    "slug": "bangkok"
+    "slug": "bangkok",
+    "name_en": "Bangkok",
+    "country_en": "Thailand"
   },
   {
     "name": "Куала-Лумпур",
@@ -123,7 +149,9 @@
       "lat": 3.139,
       "lng": 101.6869
     },
-    "slug": "kl"
+    "slug": "kl",
+    "name_en": "Kuala Lumpur",
+    "country_en": "Malaysia"
   },
   {
     "name": "Баку",
@@ -132,7 +160,9 @@
       "lat": 40.4093,
       "lng": 49.8671
     },
-    "slug": "baku"
+    "slug": "baku",
+    "name_en": "Baku",
+    "country_en": "Azerbaijan"
   },
   {
     "name": "Дубай",
@@ -141,7 +171,9 @@
       "lat": 25.2048,
       "lng": 55.2708
     },
-    "slug": "dubai"
+    "slug": "dubai",
+    "name_en": "Dubai",
+    "country_en": "United Arab Emirates"
   },
   {
     "name": "Шарджа",
@@ -150,7 +182,9 @@
       "lat": 25.3463,
       "lng": 55.4209
     },
-    "slug": "sharjah"
+    "slug": "sharjah",
+    "name_en": "Sharjah",
+    "country_en": "United Arab Emirates"
   },
   {
     "name": "Гонконг",
@@ -159,7 +193,9 @@
       "lat": 22.3193,
       "lng": 114.1694
     },
-    "slug": "hk"
+    "slug": "hk",
+    "name_en": "Hong Kong",
+    "country_en": "Hong Kong"
   },
   {
     "name": "Стамбул",
@@ -168,7 +204,9 @@
       "lat": 41.0082,
       "lng": 28.9784
     },
-    "slug": "istambul"
+    "slug": "istambul",
+    "name_en": "Istanbul",
+    "country_en": "Turkey"
   },
   {
     "name": "Эскишехир",
@@ -177,7 +215,9 @@
       "lat": 39.7667,
       "lng": 30.5256
     },
-    "slug": "eski"
+    "slug": "eski",
+    "name_en": "Eskisehir",
+    "country_en": "Turkey"
   },
   {
     "name": "Караганда",
@@ -186,7 +226,9 @@
       "lat": 49.816517,
       "lng": 73.102832
     },
-    "slug": "karaganda"
+    "slug": "karaganda",
+    "name_en": "Karaganda",
+    "country_en": "Kazakhstan"
   },
   {
     "name": "Темиртау",
@@ -195,7 +237,9 @@
       "lat": 50.059583,
       "lng": 72.95384
     },
-    "slug": "temirtau"
+    "slug": "temirtau",
+    "name_en": "Temirtau",
+    "country_en": "Kazakhstan"
   },
   {
     "name": "Дананг",
@@ -204,16 +248,20 @@
       "lat": 16.069591,
       "lng": 108.224626
     },
-    "slug": "danang"
+    "slug": "danang",
+    "name_en": "Da Nang",
+    "country_en": "Vietnam"
   },
   {
     "name": "Нячанг",
-    "country": "Казахстан",
+    "country": "Вьетнам",
     "location": {
       "lat": 12.250105,
       "lng": 109.189437
     },
-    "slug": "nhatrang"
+    "slug": "nhatrang",
+    "name_en": "Nha Trang",
+    "country_en": "Vietnam"
   },
   {
     "name": "Далат",
@@ -222,6 +270,8 @@
     "location": {
       "lat": 11.941517,
       "lng": 108.439424
-    }
+    },
+    "name_en": "Da Lat",
+    "country_en": "Vietnam"
   }
 ]

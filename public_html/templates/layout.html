@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="{{ lang }}" data-theme="light" data-lang="{{ lang }}" data-site-version="{{ site_version }}">
 <head>
+  <script>document.documentElement.setAttribute("data-page-loading", "");</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ asset_url('img/favicon/apple-touch-icon.png') }}">
@@ -72,11 +73,14 @@
   <link rel="stylesheet" href="{{ asset_url('css/colors.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/typo.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/layout.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/form.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/collections.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/footer.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/button.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/card.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/gallery.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/loading.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/sheet.css') }}">
   <link rel="stylesheet" href="{{ asset_url('css/home.css') }}">
   {% block extra_css %}{% endblock %}
 </head>
@@ -90,6 +94,7 @@
   {% endif %}
 
   <script>window.siteTranslations = {{ t|tojson }};</script>
+  <script src="{{ asset_url('js/loading.js') }}" defer></script>
   <script src="{{ asset_url('js/theme.js') }}" defer></script>
   <script src="{{ asset_url('js/dialogs.js') }}" defer></script>
   <script src="{{ asset_url('js/language.js') }}" defer></script>

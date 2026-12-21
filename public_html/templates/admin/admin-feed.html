@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% from "components/sheet.html" import sheet with context %}
 
 {% block content %}
 <section class="admin-books">
@@ -23,29 +24,20 @@
     </div>
   </form>
 
-  <div class="admin-cover-modal" data-cover-modal hidden>
-    <button class="admin-cover-modal__backdrop" type="button" data-cover-close aria-label="Закрыть"></button>
-    <section class="admin-cover-modal__sheet" role="dialog" aria-modal="true" aria-labelledby="cover-modal-title">
-      <div class="admin-cover-modal__header">
-        <h2 id="cover-modal-title">Обложка проекта</h2>
-        <button class="button" type="button" data-cover-close>Закрыть</button>
-      </div>
-      <div class="admin-cover-modal__body">
-        <p>Технические требования к картинке:</p>
-        <ul>
-          <li>Рекомендуемый размер: 960×480 px.</li>
-          <li>Соотношение сторон: 2:1, без важного текста у краёв.</li>
-          <li>Форматы: JPG, PNG, WebP или GIF.</li>
-          <li>Максимальный размер файла: 12 МБ.</li>
-          <li>После сохранения файл станет cover для выбранного проекта.</li>
-        </ul>
-        <label class="admin-form__field">
-          <span>Файл обложки</span>
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-cover-file>
-        </label>
-      </div>
-    </section>
-  </div>
+  {% call sheet('data-cover-modal', 'data-cover-close', 'cover-modal-title', 'Обложка проекта', opened=true) %}
+    <p>Технические требования к картинке:</p>
+    <ul>
+      <li>Рекомендуемый размер: 960×480 px.</li>
+      <li>Соотношение сторон: 2:1, без важного текста у краёв.</li>
+      <li>Форматы: JPG, PNG, WebP или GIF.</li>
+      <li>Максимальный размер файла: 12 МБ.</li>
+      <li>После сохранения файл станет cover для выбранного проекта.</li>
+    </ul>
+    <label class="admin-form__field">
+      <span>Файл обложки</span>
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-cover-file>
+    </label>
+  {% endcall %}
 </section>
 {% endblock %}
 

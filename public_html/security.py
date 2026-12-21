@@ -53,7 +53,8 @@ def configure_security(app):
                 token = request.form.get('csrf_token', '')
                 if not secrets.compare_digest(token.encode(), session['csrf_token'].encode()):
                     abort(403, 'Недействительный CSRF-токен')
-                if request.path not in ('/admin/login', '/admin/logout') and session.get('admin_logged_in'):
+                admin_session = session.get('admin_logged_in') or session.get('dev_admin_logged_in')
+                if request.path not in ('/admin/login', '/admin/logout') and admin_session:
                     if request.form.get('revision') != g.content_revision:
                         abort(409, 'Данные изменены в другой вкладке. Обновите страницу перед сохранением.')
                 if request.path == '/admin/login':

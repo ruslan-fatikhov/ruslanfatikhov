@@ -115,3 +115,10 @@
     max-height: 40vh;
   }
 }
+.mountains__peaks { display: grid; gap: var(--space-2); }
+.mountains__peak-card { display: flex; justify-content: space-between; gap: var(--space-2); width: 100%; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-1); color: var(--text); background: transparent; text-align: left; cursor: pointer; }
+.mountains__peak-card:hover { border-color: var(--accent); }
+.mountain-peak { max-width: 760px; margin: 0 auto; padding: var(--space-4) 0 var(--space-7); }
+.mountain-peak__image { display: block; width: 100%; margin: var(--space-5) 0; border-radius: var(--radius-2); }
+.mountain-peak__elevation { font-size: 1.5rem; font-weight: 600; }
+.mountain-peak__description { max-width: 620px; line-height: 1.5; }

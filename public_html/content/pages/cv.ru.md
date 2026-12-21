@@ -1,55 +1,53 @@
-# Ruslan Fatikhov
+# Руслан Фатихов
 
-**Senior Designer (Product / Interface • Web & Mobile Web)**  
-Almaty, Kazakhstan • fuzlan@icloud.com • @fuzlan • linkedin.com/in/ruslan-fatikhov
+Senior Product Designer / Продуктовый дизайнер
 
-## Summary
+Алматы, Казахстан · [fuzlan@icloud.com](mailto:fuzlan@icloud.com) · [@ruslanfatixov](https://t.me/ruslanfatixov) · [LinkedIn](https://www.linkedin.com/in/ruslan-fatikhov/)
 
-Interface-focused product designer with experience building web and mobile web interfaces and evolving design systems. Strong in UI/interaction, flow and state design, and shipping clean, performant UI under real constraints (web, performance, brand). Interested in growing toward a hybrid profile: design + building independent products.
+## О СЕБЕ
 
-## Experience
+Продуктовый дизайнер с опытом работы в электронной коммерции и EdTech с 2021 года. Специализируюсь на проектировании пользовательских сценариев, геймификации, механиках вовлечения и развитии дизайн-систем. Совмещаю продуктовое мышление, визуальную экспертизу и функциональное прототипирование с использованием AI-инструментов. Учитываю бизнес-требования и технические ограничения при проектировании интерфейсов.
 
-### Ozon — Senior Designer (2022–Present)
-**Gamification / Performance Marketing**
+## ОПЫТ РАБОТЫ
 
-- Designed gamification interfaces for web and mobile web: key flows, UI states, responsive layouts.
-- Created visual concepts and final UI solutions within product requirements and brand guidelines.
-- Built and improved design system components and patterns to keep interfaces consistent and scalable.
-- Designed with web constraints in mind: performance-aware UI decisions and optimized visual assets.
-- Prepared production-ready Figma files: components, states, responsive specs, and clean handoff to developers.
-- Worked closely with the design lead: task → options → final solution.
+### BilimClass — Product Designer · 2026 — настоящее время
 
-### Ozon — Web Designer (2021–2022)
+- Проектирую продуктовые механики геймификации и программы лояльности для учеников и родителей.
 
-- Designed promo landing pages and marketing interfaces.
-- Produced campaign visuals and UI concepts for product initiatives.
+- Разрабатываю новые сценарии вовлечения пользователей, механики наград и мотивации.
 
-## Selected Work (Available to Show)
+- Прорабатываю пользовательские сценарии, состояния интерфейсов и интерактивные прототипы для обсуждения решений с командой.
 
-- Ozon Gamification — NDA-friendly selection of screens and flows.
-- Shulz — e-commerce redesign (key pages and checkout flow).
-- Tofu Maps — pet project: map-based place lists with sharing and product flows.
+- Готовлю дизайн и документацию для разработки с учётом ограничений WebView.
 
-## Skills
+### Ozon — Senior Designer · 2022–2026
 
-### Hard Skills
+Геймификация / Performance Marketing
 
-- Product & interface design (web, mobile web)
-- Design systems: build / scale / maintain
-- Mobile-first & responsive UI
-- Flow + UI state design (empty/error/loading)
-- Constraint-driven design (web/performance/brand)
-- Figma (advanced): components, libraries, prototyping, handoff
+- Проектировал интерфейсы геймификации: пользовательские сценарии, состояния и адаптивные макеты.
 
-### Soft Skills
+- Разрабатывал визуальные концепции и UI-решения с учётом продуктовых требований, бренда и производительности.
 
-- Strong visual reasoning and attention to detail
-- Fast concepting within defined requirements
-- Ownership of interface quality within scope
-- Comfortable collaboration with PMs and developers
-- Iterative work with feedback
+- Развивал компоненты и паттерны дизайн-системы для масштабирования интерфейсов.
 
-## Languages
+- Готовил спецификации, компоненты и макеты для передачи разработчикам; прорабатывал решения совместно с дизайн-лидом.
 
-- Russian — native
-- English — B2
+### Ozon — Web Designer · 2021–2022
+
+- Проектировал промолендинги и маркетинговые интерфейсы, создавал визуальные концепции для продуктовых инициатив.
+
+## ИЗБРАННЫЕ ПРОЕКТЫ
+
+Ozon Gamification — подборка экранов и сценариев с учётом NDA.
+
+Shulz — редизайн интернет-магазина: ключевые страницы и оформление заказа.
+
+Tofu Maps — собственный продукт для создания и обмена списками мест на карте.
+
+## КЛЮЧЕВЫЕ НАВЫКИ
+
+Продуктовый и UX/UI-дизайн, пользовательские сценарии, интерактивное прототипирование, дизайн-системы, адаптивные интерфейсы, Figma (продвинутый уровень), AI-инструменты, передача дизайна в разработку. Аргументация решений, внимание к деталям, итеративная работа с обратной связью, взаимодействие с продуктовыми менеджерами и разработчиками.
+
+## ЯЗЫКИ
+
+Русский и татарский — родные · Английский — B2

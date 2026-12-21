@@ -232,14 +232,32 @@ for _ in range(15):
         self.assertIn('Secure', response.headers['Set-Cookie'])
         self.assertTrue(response.headers.get('Strict-Transport-Security'))
 
-    def test_dev_admin_login_flag_opens_admin_only_in_development(self):
+    def test_dev_admin_password_requires_local_development(self):
         with patch.dict(os.environ, {'APP_ENV': 'development', 'DEV_ADMIN_LOGIN': '1'}):
             app = create_app()
-        self.assertEqual(app.test_client().get('/admin').status_code, 200)
+        client = app.test_client()
+        self.assertEqual(client.get('/admin').status_code, 302)
+        client.get('/admin/login')
+        with client.session_transaction() as session:
+            token = session['csrf_token']
+        data = {'password': 'admin', 'csrf_token': token, 'next': '/admin'}
+        self.assertEqual(client.post('/admin/login', data=data,
+                                     environ_overrides={'REMOTE_ADDR': '192.0.2.1'}).status_code, 200)
+        self.assertEqual(client.post('/admin/login', data=data).status_code, 302)
+        self.assertEqual(client.get('/admin').status_code, 200)
+        with client.session_transaction() as session:
+            self.assertNotIn('admin_logged_in', session)
+            self.assertIs(session['dev_admin_logged_in'], True)
+            token = session['csrf_token']
+        self.assertEqual(client.post('/admin/logout', data={'csrf_token': token}).status_code, 302)
+        self.assertEqual(client.get('/admin').status_code, 302)
 
         with patch.dict(os.environ, {'APP_ENV': 'production', 'DEV_ADMIN_LOGIN': '1'}):
             app = create_app()
-        self.assertEqual(app.test_client().get('/admin', base_url='https://localhost').status_code, 302)
+        client = app.test_client()
+        with client.session_transaction() as session:
+            session['dev_admin_logged_in'] = True
+        self.assertEqual(client.get('/admin', base_url='https://localhost').status_code, 302)
 
 
 if __name__ == '__main__': unittest.main()

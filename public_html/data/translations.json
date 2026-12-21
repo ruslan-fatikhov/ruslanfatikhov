@@ -1,9 +1,5 @@
 {
   "ru": {
-    "site": {
-      "title": "Руслан Фатихов",
-      "description": "Личный сайт и портфолио"
-    },
     "nav": {
       "services": "Сервисы",
       "cities": "Cities",
@@ -40,7 +36,7 @@
       "photo": "Фото",
       "favorite": "Избранное",
       "search_query": "Введите запрос",
-      "search_articles": "Поиск по статьям",
+      "search_articles": "Поиск",
       "open_image": "Открыть изображение: {name}",
       "peaks": "Вершин: {count}",
       "routes": "Маршрутов: {count}",
@@ -58,7 +54,7 @@
       "en": "Eng"
     },
     "placeholders": {
-      "search": "Поиск по статьям"
+      "search": "Поиск"
     },
     "errors": {
       "not_found": "Страница не найдена",
@@ -66,8 +62,18 @@
       "search_failed": "Не удалось загрузить поиск. Попробуйте ещё раз.",
       "photos_failed": "Не удалось загрузить фотографии города."
     },
-    "home": {
-      "role": "Дизайнер цифровых продуктов"
+    "home": {},
+    "kazan_tram": {
+      "title": "Схема казанских трамваев",
+      "concept": "концепт",
+      "download": "Скачать",
+      "about_title": "Что это за схема?",
+      "about": "Летом 2022 года я начал читать книгу Ильи Бирмана «Дизайн транспортных схем». Во время чтения я решил сделать схему казанских трамваев. Я изучил правила построения таких схем, проанализировал маршруты города и нарисовал прототип. Постепенно добавлял точки интереса и переходы на метро. После долгой работы я завершил схему казанских трамваев. Результат превзошёл все мои ожидания.",
+      "author_title": "Автор",
+      "author_name": "Руслан Фатихов",
+      "author_bio": "Привет! Я дизайнер из Татарстана. Я люблю красивые, понятные схемы и хороший городской транспорт.",
+      "license": "Использование схемы в коммерческих целях не разрешается. По вопросам лицензирования или сотрудничества свяжитесь со мной",
+      "email_link": "по почте"
     },
     "pages": {
       "books": "Книги",
@@ -88,10 +94,6 @@
     }
   },
   "en": {
-    "site": {
-      "title": "Ruslan Fatikhov",
-      "description": "Personal site and portfolio"
-    },
     "nav": {
       "services": "Services",
       "cities": "Cities",
@@ -127,8 +129,8 @@
       "next_image": "Next image",
       "photo": "Photo",
       "favorite": "Favorite",
-      "search_query": "Enter a query",
-      "search_articles": "Search articles",
+      "search_query": "",
+      "search_articles": "Search",
       "open_image": "Open image: {name}",
       "peaks": "Peaks: {count}",
       "routes": "Routes: {count}",
@@ -154,8 +156,18 @@
       "search_failed": "Could not load search. Please try again.",
       "photos_failed": "Could not load city photos."
     },
-    "home": {
-      "role": "Digital product designer"
+    "home": {},
+    "kazan_tram": {
+      "title": "Kazan tram map",
+      "concept": "concept",
+      "download": "Download",
+      "about_title": "What is this map?",
+      "about": "In the summer of 2022, I started reading Ilya Birman’s book «Design of transport maps». As a personal project, I decided to create a map of Kazan’s trams. I studied the principles of transit-map design, analysed the city routes and drew a prototype. Gradually, I added points of interest and metro connections. After a long process, I completed the Kazan tram map. The result exceeded all my expectations.",
+      "author_title": "Author",
+      "author_name": "Ruslan Fatikhov",
+      "author_bio": "Hi! I’m a designer from Tatarstan. I love beautiful, clear maps and good public transport.",
+      "license": "Commercial use of this map is not permitted. For licensing or collaboration inquiries, contact me",
+      "email_link": "by email"
     },
     "pages": {
       "books": "Books",

@@ -20,7 +20,7 @@
   {% endif %}
 
   <div class="admin-mountains">
-    <form class="admin-mountains__form" method="post">
+    <form class="admin-mountains__form" method="post" enctype="multipart/form-data">
       <h1>Добавить вершину</h1>
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <input type="hidden" name="revision" value="{{ revision }}">
@@ -32,6 +32,8 @@
       <label>Дата восхождения <input type="date" name="summitedAt"></label>
       <label class="admin-mountains__check"><input type="checkbox" name="isSummited" checked> Покорена</label>
       <button class="button" type="submit">Сохранить вершину</button>
+      <label>Фото <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+      <label>Описание <textarea name="description" rows="4"></textarea></label>
     </form>
 
     <form class="admin-mountains__form" method="post" enctype="multipart/form-data">

@@ -1,7 +1,9 @@
-{% extends "layout.html" %}
+﻿{% extends "layout.html" %}
+{% from "components/gallery-nav.html" import gallery_nav %}
+{% from "components/sheet.html" import sheet with context %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{{ asset_url('css/cities.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('css/maps.css') }}">
 {% endblock %}
 
 {% block content %}
@@ -9,7 +11,6 @@
 
   <div class="cities__body">
     <div class="cities__list" data-cities-list>
-      <h1 class="page-title black text-center" data-i18n="labels.cities">{{ t.labels.cities }}</h1>
       <div class="cities__cards">
         {% for group in country_groups %}
           <section class="cities__country-group">
@@ -25,7 +26,6 @@
     </div>
 
     <div class="cities__map" data-cities-map>
-      <h1 class="cities__map-title page-title black text-center" data-i18n="labels.cities">{{ t.labels.cities }}</h1>
       <div id="map"><div class="cities__map-empty" role="status">{{ t.pages.map_deferred }}</div></div>
     </div>
   </div>
@@ -35,37 +35,27 @@
     <button class="cities__tab" type="button" data-tab="map" role="tab">{{ t.labels.map }}</button>
   </div>
 
-  <div class="city-sheet" data-city-sheet role="dialog" aria-modal="true" aria-labelledby="city-sheet-title" hidden>
-    <button class="city-sheet__backdrop" type="button" data-city-sheet-close aria-label="{{ t.buttons.close }}"></button>
-    <div class="city-sheet__panel">
-      <div class="city-sheet__header">
-        <div>
-          <h2 class="city-sheet__title" id="city-sheet-title"></h2>
-          <div class="city-sheet__meta" data-city-sheet-country></div>
-        </div>
-        <button class="btn_icon" type="button" data-city-sheet-close aria-label="{{ t.buttons.close }}">✕</button>
-      </div>
-      <div class="gallery city-sheet__gallery" data-city-sheet-gallery data-gallery></div>
-    </div>
-  </div>
+  {% call sheet('data-city-sheet', 'data-city-sheet-close', 'city-sheet-title', meta_hook='data-city-sheet-country') %}
+    <div data-city-sheet-gallery data-gallery></div>
+  {% endcall %}
 </section>
 
 <div class="gallery-viewer" data-gallery-viewer role="dialog" aria-modal="true" aria-label="{{ t.labels.view_image }}" hidden>
   <div class="gallery-viewer__overlay" data-gallery-close></div>
-  <button class="gallery-viewer__close" data-gallery-close>✕</button>
-  <button class="gallery-viewer__nav" data-gallery-prev>‹</button>
+  <button class="btn_icon" data-gallery-close aria-label="{{ t.labels.close_image }}" type="button"><span class="allo-icon" aria-hidden="true">&#x2715;</span></button>
+  {{ gallery_nav('prev', t.labels.previous_image) }}
   <img class="gallery-viewer__image" data-gallery-image alt="">
-  <button class="gallery-viewer__nav" data-gallery-next>›</button>
+  {{ gallery_nav('next', t.labels.next_image) }}
   <div class="gallery-viewer__footer">
-    <div class="gallery-viewer__count" data-gallery-count></div>
-    <a class="button" data-gallery-download download data-i18n="buttons.download">{{ t.buttons.download }}</a>
+    <div class="gallery-viewer__thumbnails" data-gallery-thumbnails></div>
   </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-  <script src="{{ asset_url('js/cities.js') }}" defer></script>
+  <script src="{{ asset_url('js/maps.js') }}" defer></script>
   <script src="{{ asset_url('js/gallery.js') }}" defer></script>
   <script src="{{ asset_url('js/maplibre-openfreemap.js') }}" defer></script>
   <script src="{{ asset_url('js/map.js') }}" defer></script>
 {% endblock %}
+

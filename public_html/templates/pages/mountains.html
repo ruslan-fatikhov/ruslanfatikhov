@@ -1,33 +1,9 @@
-{% extends "layout.html" %}
-
-{% block extra_css %}
-  <link rel="stylesheet" href="{{ asset_url('css/mountains.css') }}">
-{% endblock %}
-
+﻿{% extends "layout.html" %}
+{% from "components/sheet.html" import sheet with context %}
+{% block extra_css %}<link rel="stylesheet" href="{{ asset_url('css/maps.css') }}">{% endblock %}
 {% block content %}
-<section class="mountains">
-  <aside class="mountains__panel">
-    <h1>{{ t.pages.mountains }}</h1>
-    <p>{{ t.pages.mountains_description }}</p>
-    <div class="mountains__stats" data-mountains-stats>
-      <span>{{ t.labels.peaks.replace("{count}", "0") }}</span>
-      <span>{{ t.labels.routes.replace("{count}", "0") }}</span>
-    </div>
-    <div class="mountains__routes" data-mountains-routes></div>
-    <div class="mountains__empty" data-mountains-empty hidden>{{ t.pages.mountains_empty }}</div>
-  </aside>
-  <div class="mountains__map-wrap">
-    <div id="mountains-map" class="mountains__map">
-      <div class="mountains__map-status" role="status">{{ t.pages.map_loading }}</div>
-    </div>
-  </div>
-</section>
+<section class="cities"><div class="cities__body"><div class="cities__list" data-mountains-panel data-active="true"><div class="cities__cards"><section class="cities__country-group"><h2 class="cities__country-title">{{ t.pages.mountains }}</h2><div class="cities__country-cards" data-mountains-peaks></div></section><div class="cities__map-empty" data-mountains-empty hidden>{{ t.pages.mountains_empty }}</div></div></div><div class="cities__map" data-mountains-map data-active="false"><div id="mountains-map"><div class="cities__map-empty" role="status">{{ t.pages.map_loading }}</div></div></div></div><div class="cities__tabs" data-mountains-tabs><button class="cities__tab" type="button" data-mountains-tab="list" data-active="true">{{ t.labels.list }}</button><button class="cities__tab" type="button" data-mountains-tab="map">{{ t.labels.map }}</button></div></section>
+{% call sheet('data-peak-sheet', 'data-peak-sheet-close', 'peak-sheet-title', meta_hook='data-peak-sheet-meta') %}<div data-peak-sheet-content></div>{% endcall %}
 {% endblock %}
+{% block extra_js %}<script src="{{ asset_url('js/maplibre-openfreemap.js') }}" defer></script><script src="{{ asset_url('js/mountains-data.js') }}" defer></script><script src="{{ asset_url('js/mountains-peaks.js') }}" defer></script><script src="{{ asset_url('js/mountains.js') }}" defer></script>{% endblock %}
 
-{% block extra_js %}
-  <script src="{{ asset_url('js/maplibre-openfreemap.js') }}" defer></script>
-  <script src="{{ asset_url('js/mountains-data.js') }}" defer></script>
-  <script src="{{ asset_url('js/mountains-peaks.js') }}" defer></script>
-  <script src="{{ asset_url('js/mountains-gpx.js') }}" defer></script>
-  <script src="{{ asset_url('js/mountains.js') }}" defer></script>
-{% endblock %}

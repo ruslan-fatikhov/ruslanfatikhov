@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+{% block extra_css %}<link rel="stylesheet" href="{{ asset_url('css/kazan-tram.css') }}">{% endblock %}
+{% block content %}
+<div class="kazan-tram-page">
+  <section class="kazan-tram__cover"><h1>{{ t.kazan_tram.title }}</h1><h3>{{ t.kazan_tram.concept }}</h3></section>
+  <section class="kazan-tram__map"><img id="map" src="{{ asset_url('img/kazan-tram/map-rus.jpg') }}" alt="{{ t.kazan_tram.title }}"><div class="selector"><a href="/kazan-tram/download" class="button">{{ t.kazan_tram.download }}</a></div></section>
+  <section class="block"><h2>{{ t.kazan_tram.about_title }}</h2><p>{{ t.kazan_tram.about }}</p></section>
+  <section class="block"><h2>{{ t.kazan_tram.author_title }}</h2><div class="callout"><span><img src="{{ asset_url('img/ruslan.jpg') }}" alt="{{ t.kazan_tram.author_name }}"><h3>{{ t.kazan_tram.author_name }}</h3></span><p>{{ t.kazan_tram.author_bio }}</p></div></section>
+  <div class="gallery" data-gallery><div class="gallery__grid">{% for image in range(1, 6) %}<button class="gallery__item" data-full="{{ asset_url('img/kazan-tram/img' ~ image ~ '.jpg') }}" type="button"><img src="{{ asset_url('img/kazan-tram/img' ~ image ~ '.jpg') }}" alt="{{ t.kazan_tram.title }} — {{ image }}" loading="lazy"></button>{% endfor %}</div></div>
+</div>
+<div class="gallery-viewer" data-gallery-viewer role="dialog" aria-modal="true" hidden><div class="gallery-viewer__overlay" data-gallery-close></div><button class="btn_icon" data-gallery-close type="button" aria-label="{{ t.labels.close_image }}">✕</button><img class="gallery-viewer__image" data-gallery-image alt=""><div class="gallery-viewer__footer"><div class="gallery-viewer__thumbnails" data-gallery-thumbnails></div></div></div>
+{% endblock %}
+{% block extra_js %}<script src="{{ asset_url('js/kazan-tram.js') }}" defer></script><script src="{{ asset_url('js/gallery.js') }}" defer></script>{% endblock %}

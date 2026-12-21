@@ -11,15 +11,16 @@ import struct
 import time
 import xml.etree.ElementTree as ET
 from datetime import datetime
-from urllib.parse import urlencode, urljoin
+from urllib.parse import quote, urlencode, urljoin
 from pathlib import Path
+from html import escape, unescape
 
 from flask import current_app, g, has_request_context, abort, jsonify, make_response, redirect, render_template, request, send_file, session, url_for
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from markdown import Markdown
 from werkzeug.utils import secure_filename
 from storage import transaction, read_json, write_json, content_revision
-from image_utils import validate_image, thumbnail_path, prepare_thumbnail
+from image_utils import prepare_responsive_image, prepare_thumbnail, responsive_image_metadata, thumbnail_path, validate_image
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -32,9 +33,11 @@ BLOG_DIR = BASE_DIR / "static" / "img" / "blog"
 COLLECTIONS_DIR = BASE_DIR / "static" / "img" / "collections"
 GPX_ROUTES_DIR = DATA_DIR / "gpx_routes"
 MOUNTAIN_PEAKS_GPX_PATH = DATA_DIR / "mountain_peaks.gpx"
+MOUNTAINS_META_PATH = DATA_DIR / "mountains.json"
 SUPPORTED_LANGS = ("ru", "en")
 COLLECTION_LABEL_LANGS = ("ru", "en")
-SITE_VERSION = "1.1.9"
+SITE_SETTINGS = read_json("site.json")
+SITE_VERSION = SITE_SETTINGS["version"]
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 ADMIN_TOTP_SECRET = os.getenv("ADMIN_TOTP_SECRET", "")
 TOTP_INTERVAL_SECONDS = 30
@@ -91,7 +94,18 @@ def format_date_iso(value):
 
 
 def get_translations():
-    return {code: value for code, value in load_json("translations.json").items() if code in SUPPORTED_LANGS}
+    translations = load_json("translations.json")
+    for lang in SUPPORTED_LANGS:
+        if lang not in translations:
+            continue
+        localized_site = SITE_SETTINGS["locales"][lang]
+        home = localized_site["home"]
+        translations[lang]["site"] = {
+            "title": localized_site["site_name"],
+            "description": home["description"],
+        }
+        translations[lang]["home"]["role"] = home["subtitle"]
+    return {code: value for code, value in translations.items() if code in SUPPORTED_LANGS}
 
 
 def get_lang(translations):
@@ -148,6 +162,36 @@ def load_markdown(path):
     return meta, normalize_html(html)
 
 
+def image_attributes(filename, sizes="auto, 100vw"):
+    metadata = responsive_image_metadata(filename)
+    if not metadata:
+        return {}
+    return {
+        "width": metadata["width"],
+        "height": metadata["height"],
+        "srcset": ", ".join(
+            f"/static/{quote(path, safe='/')}?v={SITE_VERSION} {width}w"
+            for width, path in metadata["candidates"]
+        ),
+        "sizes": sizes,
+    }
+
+
+def add_markdown_image_variants(match):
+    tag = match[0]
+    if re.search(r"\b(?:srcset|width|height|sizes)\s*=", tag):
+        return tag
+    src = re.search(r"\bsrc=[\"']([^\"']+)[\"']", tag)
+    if not src or not src[1].startswith("/static/"):
+        return tag
+    sizes = "(max-width: 760px) 100vw, 760px"
+    if re.search(r"\bloading=[\"']lazy[\"']", tag):
+        sizes = f"auto, {sizes}"
+    attrs = image_attributes(unescape(src[1]), sizes)
+    serialized = "".join(f' {key}="{escape(str(value), quote=True)}"' for key, value in attrs.items())
+    return tag[:4] + serialized + tag[4:]
+
+
 def normalize_html(html):
     # Keep markdown media paths absolute so they work on nested URLs.
     html = re.sub(r'((?:src|href)=["\'])static/', r"\1/static/", html)
@@ -162,7 +206,7 @@ def normalize_html(html):
     )
     # Improve loading behavior for article images.
     html = re.sub(r"<img(?![^>]*\bloading=)", '<img loading="lazy" decoding="async"', html)
-    return html
+    return re.sub(r"<img\b[^>]*>", add_markdown_image_variants, html)
 
 
 def strip_html(text):
@@ -231,7 +275,9 @@ def build_city_gallery(city_slug):
         gallery.append(
             {
                 "thumb": f"/static/{thumb_path}?v={SITE_VERSION}",
+                "image_attrs": image_attributes(f"img/cities/{city_slug}/{thumb_file}", "auto, 25vw"),
                 "full": f"/static/img/cities/{city_slug}/{image}?v={SITE_VERSION}",
+                "full_srcset": image_attributes(f"img/cities/{city_slug}/{image}").get("srcset", ""),
             }
         )
     return gallery
@@ -312,21 +358,32 @@ def parse_city_form_location(value):
     return parse_city_location(parts)
 
 
+def localized_city_names(city, lang):
+    suffix = "_en" if lang == "en" else ""
+    return {
+        "name": city[f"name{suffix}"],
+        "country": city[f"country{suffix}"],
+    }
+
+
 def build_city_cards(cities, lang):
     cards = []
     for city in cities:
         images = [name for name in list_city_images(city["slug"]) if "_thumbnail" not in name]
         thumb_path = ""
+        image_attrs = {}
         if images:
-            path = thumbnail_path(f"img/cities/{city['slug']}/{images[0]}")
+            relative = f"img/cities/{city['slug']}/{images[0]}"
+            path = thumbnail_path(relative)
+            image_attrs = image_attributes(relative, "auto, (max-width: 900px) 40vw, 180px")
             thumb_path = f"/static/{path}?v={SITE_VERSION}"
         cards.append(
             {
                 "slug": city["slug"],
-                "name": city["name"],
-                "country": city["country"],
+                **localized_city_names(city, lang),
                 "coords": [city["location"]["lat"], city["location"]["lng"]],
                 "thumb": thumb_path,
+                "image_attrs": image_attrs,
                 "count": len(images),
             }
         )
@@ -414,6 +471,7 @@ def save_uploaded_city_image(upload, city_slug):
         resolved = destination.resolve()
         if resolved.is_relative_to(static_dir):
             relative = resolved.relative_to(static_dir).as_posix()
+            prepare_responsive_image(relative)
             prepared = prepare_thumbnail(relative)
             if prepared != relative:
                 paths.append(BASE_DIR / "static" / prepared)
@@ -465,6 +523,13 @@ def get_mountain_peaks():
             "summitedAt": gpx_text(waypoint, "gpx:time", namespace) or None,
             "isSummited": True,
         })
+    metadata = load_json("mountains.json").get("peaks", {}) if MOUNTAINS_META_PATH.exists() else {}
+    for peak in peaks:
+        extra = metadata.get(peak["id"], {})
+        if isinstance(extra, dict):
+            for key in ("image", "description", "gpx", "elevation"):
+                if key in extra and extra[key] not in (None, ""):
+                    peak[key] = extra[key]
     return peaks
 
 
@@ -497,6 +562,11 @@ def save_mountain_peaks(peaks):
     temporary = MOUNTAIN_PEAKS_GPX_PATH.with_suffix(".gpx.tmp")
     tree.write(temporary, encoding="utf-8", xml_declaration=True)
     os.replace(temporary, MOUNTAIN_PEAKS_GPX_PATH)
+
+def save_mountain_metadata(peak_id, values):
+    data = load_json("mountains.json") if MOUNTAINS_META_PATH.exists() else {"peaks": {}}
+    data.setdefault("peaks", {})[peak_id] = values
+    save_json("mountains.json", data)
 
 
 def parse_peak_form(form_data):
@@ -786,6 +856,7 @@ def save_uploaded_post_cover(upload, slug):
         resolved = destination.resolve()
         if resolved.is_relative_to(static_dir):
             relative = resolved.relative_to(static_dir).as_posix()
+            prepare_responsive_image(relative)
             prepared = prepare_thumbnail(relative, size=(960, 480))
             if prepared != relative:
                 paths.append(BASE_DIR / "static" / prepared)
@@ -907,6 +978,7 @@ def build_admin_dashboard(metrics):
             {"value": len(collections), "label": "Коллекций", "detail": f"{collection_items_count} объектов внутри"},
             {"value": peaks_count + gpx_count, "label": "Горных записей", "detail": f"{peaks_count} вершин, {gpx_count} GPX"},
             {"value": metrics.get("cv_downloads", 0), "label": "Скачиваний CV", "detail": "Метрика сайта"},
+            {"value": metrics.get("kazan_tram_downloads", 0), "label": "Скачиваний схемы Казани", "detail": "PDF-файл трамвайной схемы"},
         ],
         "sections": [
             {"title": "Главная", "description": "Выбор проектов и порядок показа на первом экране.", "url": "/admin/home", "public_url": "/", "primary": "Настроить"},
@@ -915,6 +987,7 @@ def build_admin_dashboard(metrics):
             {"title": "Города", "description": "Карточки городов, изображения, страна и координаты.", "url": "/admin/cities", "public_url": "/cities", "primary": "Управлять"},
             {"title": "Коллекции", "description": "Списки объектов с гибкими свойствами и изображениями.", "url": "/admin/collections", "public_url": "/collections", "primary": "Управлять"},
             {"title": "Горы", "description": "Вершины, статусы восхождений и GPX-маршруты.", "url": "/admin/mountains", "public_url": "/mountains", "primary": "Управлять"},
+            {"title": "Header", "description": "Ссылки и порядок пунктов основной навигации сайта.", "url": "/admin/header", "public_url": "/", "primary": "Настроить"},
         ],
     }
 
@@ -1000,11 +1073,11 @@ def get_books():
 def get_metrics():
     path = DATA_DIR / "metrics.json"
     if not path.exists():
-        return {"cv_downloads": 0}
+        return {"cv_downloads": 0, "kazan_tram_downloads": 0}
     data = load_json("metrics.json")
     if not isinstance(data, dict):
-        return {"cv_downloads": 0}
-    return {"cv_downloads": int(data.get("cv_downloads", 0) or 0)}
+        return {"cv_downloads": 0, "kazan_tram_downloads": 0}
+    return {"cv_downloads": int(data.get("cv_downloads", 0) or 0), "kazan_tram_downloads": int(data.get("kazan_tram_downloads", 0) or 0)}
 
 
 def save_metrics(metrics):
@@ -1014,6 +1087,12 @@ def increment_cv_downloads():
     with transaction():
         metrics = get_metrics()
         metrics["cv_downloads"] = int(metrics.get("cv_downloads", 0)) + 1
+        save_metrics(metrics)
+
+def increment_kazan_tram_downloads():
+    with transaction():
+        metrics = get_metrics()
+        metrics["kazan_tram_downloads"] = int(metrics.get("kazan_tram_downloads", 0)) + 1
         save_metrics(metrics)
 
 
@@ -1236,6 +1315,7 @@ def save_uploaded_collection_images(files):
                 handle.write(raw)
             if destination.resolve().is_relative_to((BASE_DIR / 'static').resolve()):
                 relative = destination.resolve().relative_to((BASE_DIR / 'static').resolve()).as_posix()
+                prepare_responsive_image(relative)
                 prepared = prepare_thumbnail(relative)
                 if prepared != relative:
                     paths.append(BASE_DIR / 'static' / prepared)
@@ -1454,6 +1534,9 @@ def save_collections(collections_data):
 
 def get_collection_list():
     return get_collections()["collections"]
+
+def get_public_collection_list():
+    return [collection for collection in get_collection_list() if collection.get("items")]
 
 
 def get_collection_or_404(collection_id):
@@ -1706,10 +1789,22 @@ def upsert_collection_item(collections_data, collection_id, item_payload, curren
     return record
 
 
+def is_local_dev_admin_request():
+    return current_app.config["DEV_ADMIN_LOGIN"] and request.remote_addr in ("127.0.0.1", "::1")
+
+
 def is_admin_authenticated():
-    if current_app.config.get("DEV_ADMIN_LOGIN") is True:
-        return True
-    return session.get("admin_logged_in", False) is True
+    return session.get("admin_logged_in") is True or (
+        session.get("dev_admin_logged_in") is True and is_local_dev_admin_request()
+    )
+
+
+def start_admin_session(next_path, *, development=False):
+    session.clear()
+    session["dev_admin_logged_in" if development else "admin_logged_in"] = True
+    session.permanent = True
+    session["csrf_token"] = secrets.token_urlsafe(32)
+    return redirect(next_path if is_safe_next_path(next_path) else url_for("admin_panel"))
 
 
 def get_admin_totp_secret():
@@ -1757,10 +1852,27 @@ def is_safe_next_path(path):
 
 
 def register_routes(app):
+    @app.after_request
+    def configure_cache_headers(response):
+        # HTML always revalidates so a new site version is picked up immediately.
+        if request.path.startswith("/static/"):
+            # Static URLs include ?v=SITE_VERSION and can safely be cached long-term.
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif response.mimetype == "text/html":
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+        return response
+
     @app.context_processor
     def inject_seo_defaults():
         translations = get_translations()
         lang = get_lang(translations)
+        header_links = []
+        for item in load_json("site.json").get("header", {}).get("links", []):
+            if item.get("path"):
+                label = item.get("label", {})
+                header_links.append({"path": item["path"], "label": label.get(lang, label.get("ru", "")) if isinstance(label, dict) else str(label)})
         base_url = request.url_root.rstrip("/")
         canonical_url = build_url(base_url, request.path, lang)
         alternate_urls = {
@@ -1771,11 +1883,14 @@ def register_routes(app):
             "canonical_url": canonical_url,
             "alternate_urls": alternate_urls,
             "site_version": SITE_VERSION,
+            "site_footer": SITE_SETTINGS["footer"],
             "analytics_enabled": current_app.config["APP_ENV"] == "production" and not request.path.startswith("/admin"),
             "asset_url": lambda filename: url_for("static", filename=filename, v=SITE_VERSION),
+            "image_attributes": image_attributes,
             "thumbnail_url": lambda filename: url_for("static", filename=thumbnail_path(filename), v=SITE_VERSION),
             "absolute_url": lambda value: urljoin(base_url + "/", value),
             "supported_langs": SUPPORTED_LANGS,
+            "site_header_links": header_links,
             "collection_property_label": collection_property_label,
         }
 
@@ -1784,13 +1899,42 @@ def register_routes(app):
         translations = get_translations()
         lang = get_lang(translations)
         feed = build_home_feed(lang)
+        home_settings = SITE_SETTINGS["locales"][lang]["home"]
         return render_template(
             "pages/home.html",
             t=translations[lang],
             lang=lang,
+            title=home_settings["title"],
+            description=home_settings["description"],
             feed=feed,
             breadcrumbs=[{"name": translations[lang]["site"]["title"], "url": "/"}],
         )
+
+    @app.get("/kazan-tram")
+    def kazan_tram():
+        translations = get_translations()
+        lang = get_lang(translations)
+        return render_template(
+            "pages/kazan-tram.html",
+            t=translations[lang],
+            lang=lang,
+            title=translations[lang]["kazan_tram"]["title"],
+            description=translations[lang]["kazan_tram"]["about_title"],
+            page_class="kazan-tram-page",
+            body_class="kazan-tram-service",
+            breadcrumbs=[
+                {"name": translations[lang]["site"]["title"], "url": "/"},
+                {"name": "Казанский трамвай", "url": "/kazan-tram"},
+            ],
+        )
+
+    @app.get("/kazan-tram/download")
+    def kazan_tram_download():
+        pdf_path = DATA_DIR / "kazan-tram.pdf"
+        if not pdf_path.is_file():
+            abort(404)
+        increment_kazan_tram_downloads()
+        return send_file(pdf_path, as_attachment=True, download_name="kazan-tram.pdf")
 
     @app.route("/admin/login", methods=["GET", "POST"])
     def admin_login():
@@ -1811,6 +1955,8 @@ def register_routes(app):
 
             if stage == "password":
                 password = request.form.get("password", "")
+                if is_local_dev_admin_request() and secrets.compare_digest(password.encode("utf-8"), b"admin"):
+                    return start_admin_session(safe_next_path, development=True)
 
                 if not ADMIN_PASSWORD or ADMIN_PASSWORD == "admin" or not secrets.compare_digest(password.encode("utf-8"), ADMIN_PASSWORD.encode("utf-8")):
                     session.pop("admin_2fa_pending", None)
@@ -1836,13 +1982,7 @@ def register_routes(app):
                 else:
                     totp_code = request.form.get("totp_code", "")
                     if verify_totp_code(totp_secret, totp_code):
-                        session.pop("admin_2fa_pending", None)
-                        session.pop("admin_next_path", None)
-                        session.clear()
-                        session["admin_logged_in"] = True
-                        session.permanent = True
-                        session["csrf_token"] = secrets.token_urlsafe(32)
-                        return redirect(safe_next_path if is_safe_next_path(safe_next_path) else url_for("admin_panel"))
+                        return start_admin_session(safe_next_path)
 
                     error = "Неверный код из Authenticator."
             else:
@@ -1887,9 +2027,31 @@ def register_routes(app):
     @app.post("/admin/logout")
     def admin_logout():
         session.pop("admin_logged_in", None)
+        session.pop("dev_admin_logged_in", None)
         session.pop("admin_2fa_pending", None)
         session.pop("admin_next_path", None)
         return redirect(url_for("admin_login"))
+
+    @app.route("/admin/header", methods=["GET", "POST"])
+    def admin_header():
+        if not is_admin_authenticated():
+            return redirect(url_for("admin_login", next="/admin/header"))
+        translations = get_translations()
+        lang = get_lang(translations)
+        settings = load_json("site.json")
+        error = ""
+        saved = False
+        if request.method == "POST":
+            try:
+                links = json.loads(request.form.get("links", "[]"))
+                if not isinstance(links, list):
+                    raise ValueError("Ссылки должны быть массивом JSON")
+                settings["header"] = {"links": links}
+                save_json("site.json", settings)
+                saved = True
+            except (ValueError, json.JSONDecodeError) as exc:
+                error = str(exc)
+        return render_template("admin/admin-header.html", t=translations[lang], lang=lang, links=json.dumps(settings.get("header", {}).get("links", []), ensure_ascii=False, indent=2), error=error, saved=saved, revision=content_revision(), title="Header", robots="noindex,nofollow")
 
     @app.route("/admin/books", methods=["GET", "POST"])
     def admin_books():
@@ -2041,8 +2203,20 @@ def register_routes(app):
             try:
                 if action == "add-peak":
                     peaks = get_mountain_peaks()
-                    peaks.append(parse_peak_form(request.form))
+                    peak = parse_peak_form(request.form)
+                    peaks.append(peak)
                     save_mountain_peaks(peaks)
+                    metadata = {"description": request.form.get("description", "").strip()}
+                    photo = request.files.get("photo")
+                    if photo and photo.filename:
+                        ext = Path(secure_filename(photo.filename)).suffix.lower()
+                        if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+                            raise ValueError("Недопустимый формат фото")
+                        target = BASE_DIR / "static" / "img" / "mountains" / f"{peak['id']}{ext}"
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        photo.save(target)
+                        metadata["image"] = f"img/mountains/{target.name}"
+                    save_mountain_metadata(peak["id"], metadata)
                     return redirect(url_for("admin_mountains", message="peak-created"))
                 if action == "upload-gpx":
                     save_uploaded_gpx(request.files.get("gpx_file"))
@@ -2196,6 +2370,7 @@ def register_routes(app):
             description="Редактирование города",
             robots="noindex,nofollow",
             city=city,
+            city_images=list_city_images(city_slug),
             error=error,
             form_mode="edit",
             breadcrumbs=[
@@ -2214,6 +2389,22 @@ def register_routes(app):
         cities = get_cities()
         save_cities([city for city in cities if city["slug"] != city_slug])
         return redirect(url_for("admin_cities", message="deleted"))
+
+    @app.post("/admin/cities/<city_slug>/images/<image_name>/delete")
+    def admin_city_image_delete(city_slug, image_name):
+        if not is_admin_authenticated():
+            return redirect(url_for("admin_login", next=f"/admin/cities/{city_slug}/edit"))
+        if not any(city["slug"] == city_slug for city in get_cities()):
+            abort(404)
+        safe_name = secure_filename(image_name)
+        city_dir = (CITIES_DIR / city_slug).resolve()
+        target = (city_dir / safe_name).resolve()
+        if target.parent != city_dir or target.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
+            abort(404)
+        target.unlink(missing_ok=True)
+        if "_thumbnail" not in target.stem:
+            target.with_name(f"{target.stem}_thumbnail{target.suffix}").unlink(missing_ok=True)
+        return redirect(url_for("admin_city_edit", city_slug=city_slug, message="image-deleted"))
 
     @app.get("/admin/collections")
     def admin_collections():
@@ -2553,7 +2744,7 @@ def register_routes(app):
             title=meta.get("title", "CV"),
             description=meta.get("description", "CV"),
             content=html,
-            download_url=url_for("cv_download"),
+            download_url=url_for("cv_download", lang=lang),
             breadcrumbs=[
                 {"name": translations[lang]["site"]["title"], "url": "/"},
                 {"name": "CV", "url": "/cv"},
@@ -2562,11 +2753,14 @@ def register_routes(app):
 
     @app.get("/cv/download")
     def cv_download():
-        if not CV_PDF_PATH.exists():
+        lang = get_lang(get_translations())
+        filename = f"Ruslan_Fatikhov_CV_{lang.upper()}.pdf"
+        pdf_path = CV_PDF_PATH.parent / filename
+        if not pdf_path.exists():
             abort(404)
         if request.method == "GET":
             increment_cv_downloads()
-        return send_file(CV_PDF_PATH, as_attachment=True, download_name=CV_PDF_PATH.name)
+        return send_file(pdf_path, as_attachment=True, download_name=filename)
 
     @app.get("/cities")
     def cities():
@@ -2590,6 +2784,7 @@ def register_routes(app):
 
     @app.get("/api/cities/<city_slug>")
     def city_data(city_slug):
+        lang = get_lang(get_translations())
         cities_data = get_cities()
         city_item = next((c for c in cities_data if c["slug"] == city_slug), None)
         if not city_item:
@@ -2597,8 +2792,7 @@ def register_routes(app):
         return jsonify(
             {
                 "slug": city_item["slug"],
-                "name": city_item["name"],
-                "country": city_item["country"],
+                **localized_city_names(city_item, lang),
                 "gallery": build_city_gallery(city_slug),
             }
         )
@@ -2628,7 +2822,7 @@ def register_routes(app):
             "pages/collections.html",
             t=translations[lang],
             lang=lang,
-            collections=collection_list_view(get_collection_list(), lang=lang),
+            collections=collection_list_view(get_public_collection_list(), lang=lang),
             title=f"{translations[lang]['pages']['collections']} | {translations[lang]['site']['title']}",
             description=translations[lang]["pages"]["collections"],
             breadcrumbs=[
@@ -2641,7 +2835,9 @@ def register_routes(app):
     def collection(collection_id):
         translations = get_translations()
         lang = get_lang(translations)
-        collection = get_collection_or_404(collection_id)
+        collection = next((item for item in get_public_collection_list() if item["id"] == collection_id), None)
+        if not collection:
+            abort(404)
         return render_template(
             "pages/collection.html",
             t=translations[lang],
@@ -2681,13 +2877,18 @@ def register_routes(app):
 
     @app.get("/mountains")
     def mountains():
+        return redirect(url_for("mountains_almaty"))
+
+    @app.get("/mountains/almaty")
+    def mountains_almaty():
         translations = get_translations()
         lang = get_lang(translations)
         return render_template(
             "pages/mountains.html",
             t=translations[lang],
             lang=lang,
-            body_class="mountains-service",
+            body_class="city-service",
+            page_class="cities-page",
             title=f"{translations[lang]['pages']['mountains']} | {translations[lang]['site']['title']}",
             description=translations[lang]["pages"]["mountains_description"],
             breadcrumbs=[
@@ -2710,6 +2911,15 @@ def register_routes(app):
             })
         return jsonify({"peaks": peaks, "routes": routes_payload})
 
+    @app.get("/mountains/<peak_id>")
+    def mountain_peak(peak_id):
+        translations = get_translations()
+        lang = get_lang(translations)
+        peak = next((item for item in get_mountain_peaks() if item["id"] == peak_id and item.get("isSummited")), None)
+        if not peak:
+            abort(404)
+        return render_template("pages/mountain-peak.html", t=translations[lang], lang=lang, peak=peak, title=f"{peak['name']} | {translations[lang]['pages']['mountains']}", description=peak["name"], breadcrumbs=[{"name": translations[lang]["pages"]["mountains"], "url": "/mountains"}, {"name": peak["name"], "url": f"/mountains/{peak_id}"}])
+
     @app.get("/cities/<city_slug>")
     def city(city_slug):
         translations = get_translations()
@@ -2718,6 +2928,7 @@ def register_routes(app):
         city_item = next((c for c in cities_data if c["slug"] == city_slug), None)
         if not city_item:
             abort(404)
+        names = localized_city_names(city_item, lang)
         gallery = build_city_gallery(city_slug)
         return render_template(
             "pages/city.html",
@@ -2725,17 +2936,17 @@ def register_routes(app):
             lang=lang,
             city={
                 "slug": city_item["slug"],
-                "name": city_item["name"],
-                "country": city_item["country"],
+                "location": city_item["location"],
+                **names,
             },
             gallery=gallery,
             total=len(gallery),
-            title=f"{city_item['name']} | {translations[lang]['labels']['cities']}",
-            description=f"{city_item['name']}, {city_item['country']}",
+            title=f"{names['name']} | {translations[lang]['labels']['cities']}",
+            description=f"{names['name']}, {names['country']}",
             breadcrumbs=[
                 {"name": translations[lang]["site"]["title"], "url": "/"},
                 {"name": translations[lang]["labels"]["cities"], "url": "/cities"},
-                {"name": city_item["name"], "url": f"/cities/{city_slug}"},
+                {"name": names["name"], "url": f"/cities/{city_slug}"},
             ],
         )
 
@@ -2829,7 +3040,7 @@ def register_routes(app):
         base_url = request.url_root.rstrip("/")
         feed = get_published_feed()
         cities = get_cities()
-        collections = get_collection_list()
+        collections = get_public_collection_list()
         static_paths = ["/", "/cv", "/about", "/cities", "/books", "/products", "/collections"]
         post_paths = [f"/{item['slug']}" for item in feed]
         city_paths = [f"/cities/{item['slug']}" for item in cities]

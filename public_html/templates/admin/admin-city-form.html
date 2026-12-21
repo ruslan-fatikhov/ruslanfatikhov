@@ -62,6 +62,23 @@
       </button>
     </div>
   </form>
+  {% if form_mode == "edit" %}
+  <section class="admin-form__section admin-city-images">
+    <h2>Загруженные изображения</h2>
+    {% if city_images %}
+      <div class="admin-city-images__grid">
+      {% for image in city_images if "_thumbnail" not in image %}
+        <article class="admin-city-images__item">
+          <img src="{{ asset_url('img/cities/' ~ city.slug ~ '/' ~ image) }}" alt="{{ image }}" loading="lazy">
+          <form method="post" action="/admin/cities/{{ city.slug }}/images/{{ image }}/delete" onsubmit="return confirm('Удалить изображение?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button" type="submit">Удалить</button>
+          </form>
+        </article>
+      {% endfor %}
+      </div>
+    {% else %}<p>У города пока нет изображений.</p>{% endif %}
+  </section>
+  {% endif %}
 </section>
 {% endblock %}
 

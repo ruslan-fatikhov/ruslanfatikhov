@@ -18,6 +18,8 @@ rsync -az --delete-delay -e "ssh -i $SSH_KEY -o IdentitiesOnly=yes" \
 
 rsync -az -e "ssh -i $SSH_KEY -o IdentitiesOnly=yes" \
   public_html/data/cv.pdf public_html/data/Ruslan_Fatikhov_CV_RU.pdf \
-  public_html/data/Ruslan_Fatikhov_CV_EN.pdf "$REMOTE:$REMOTE_ROOT/data/"
+  public_html/data/Ruslan_Fatikhov_CV_EN.pdf public_html/data/site.json \
+  public_html/data/mountains.json public_html/data/translations.json \
+  public_html/data/home.json "$REMOTE:$REMOTE_ROOT/data/"
 
 echo "Deployed to $REMOTE:$REMOTE_ROOT; backup: $BACKUP"

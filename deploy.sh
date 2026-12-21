@@ -10,7 +10,7 @@ ssh -i "$SSH_KEY" -o IdentitiesOnly=yes "$REMOTE" \
   "mkdir -p /home/c/cc91451/RuslanFatikhov/deploy-backups/$BACKUP && cp -a $REMOTE_ROOT/routes.py $REMOTE_ROOT/content $REMOTE_ROOT/templates $REMOTE_ROOT/data/cv.pdf /home/c/cc91451/RuslanFatikhov/deploy-backups/$BACKUP/"
 
 rsync -az --delete-delay -e "ssh -i $SSH_KEY -o IdentitiesOnly=yes" \
-  --exclude='.env' --exclude='data/*.json' --exclude='data/.write.lock' \
+  --exclude='.env' --exclude='content/' --exclude='data/*.json' --exclude='data/.write.lock' \
   --exclude='data/cv.pdf' --exclude='data/Ruslan_Fatikhov_CV_*.pdf' \
   --exclude='static/img/uploads/' --exclude='static/img/thumbnails/' \
   --exclude='__pycache__/' --exclude='*.log' --exclude='venv/' --exclude='pydeps/' --exclude='.git/' \

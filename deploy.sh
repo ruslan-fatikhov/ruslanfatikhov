@@ -13,7 +13,7 @@ rsync -az --delete-delay -e "ssh -i $SSH_KEY -o IdentitiesOnly=yes" \
   --exclude='.env' --exclude='data/*.json' --exclude='data/.write.lock' \
   --exclude='data/cv.pdf' --exclude='data/Ruslan_Fatikhov_CV_*.pdf' \
   --exclude='static/img/uploads/' --exclude='static/img/thumbnails/' \
-  --exclude='__pycache__/' --exclude='*.log' --exclude='venv/' --exclude='.git/' \
+  --exclude='__pycache__/' --exclude='*.log' --exclude='venv/' --exclude='pydeps/' --exclude='.git/' \
   public_html/ "$REMOTE:$REMOTE_ROOT/"
 
 rsync -az -e "ssh -i $SSH_KEY -o IdentitiesOnly=yes" \

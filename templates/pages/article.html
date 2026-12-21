@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+{% from "components/gallery-nav.html" import gallery_nav %}
+
+{% block content %}
+
+<article class="article" data-article="">
+  {% if image %}
+    <div class="article__cover">
+      <img src="{{ image }}"{{ image_attributes(image, "(max-width: 760px) 100vw, 760px")|xmlattr }} alt="{{ title }}" loading="eager" fetchpriority="high" decoding="async">
+    </div>
+  {% endif %}
+  {% set heading = display_title if display_title is defined else title %}
+  {% if heading %}
+    <h1 class="article__title">{{ heading }}</h1>
+  {% endif %}
+
+  <div class="article__content">
+
+    <!--Navigation-->
+    <button class="button btn_icon btn_shadow article-toc-toggle" data-article-toc-toggle type="button" aria-label="{{ t.pages.toc }}" hidden>
+      <span class="allo-icon" aria-hidden="true">&#x22EF;</span>
+    </button>
+
+    <div class="article-toc-overlay" data-article-toc-overlay hidden></div>
+    <nav class="article-toc" data-article-toc hidden aria-label="{{ t.pages.toc }}">
+      <div class="article-toc__mobile-head">
+        <h3>{{ t.pages.toc }}</h3>
+        <button class="btn_icon" type="button" data-article-toc-close aria-label="{{ t.buttons.close }}">
+          <span class="allo-icon" aria-hidden="true">&#x2715;</span>
+        </button>
+      </div>
+      <ul class="article-toc__list" data-article-toc-list></ul>
+    </nav>
+    <div class="article__prose" data-article-prose>
+      {{ content | safe }}
+    </div>
+  </div>
+</article>
+
+<div class="gallery-viewer" data-gallery-viewer role="dialog" aria-modal="true" aria-label="{{ t.labels.view_image }}" hidden>
+  <div class="gallery-viewer__overlay" data-gallery-close></div>
+  <button class="btn_icon" data-gallery-close aria-label="{{ t.labels.close_image }}" type="button"><span class="allo-icon" aria-hidden="true">&#x2715;</span></button>
+  {{ gallery_nav('prev', t.labels.previous_image) }}
+  <img class="gallery-viewer__image" data-gallery-image alt="">
+  {{ gallery_nav('next', t.labels.next_image) }}
+  <div class="gallery-viewer__footer">
+    <div class="gallery-viewer__thumbnails" data-gallery-thumbnails></div>
+    <a class="button" data-gallery-download download data-i18n="buttons.download">{{ t.buttons.download }}</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ asset_url('css/article-toc.css') }}">
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ asset_url('js/video.js') }}" defer></script>
+  <script src="{{ asset_url('js/article-toc.js') }}" defer></script>
+  <script src="{{ asset_url('js/gallery.js') }}" defer></script>
+{% endblock %}

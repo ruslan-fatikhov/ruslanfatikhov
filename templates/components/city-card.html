@@ -1,0 +1,22 @@
+<a
+  href="{{ url_for('city', city_slug=city.slug, lang=lang) }}"
+  class="city_list_cell"
+  data-city-card
+  data-lat="{{ city.coords[0] }}"
+  data-lng="{{ city.coords[1] }}"
+  data-name="{{ city.name }}"
+  data-country="{{ city.country }}"
+  data-slug="{{ city.slug }}"
+  data-thumb="{{ city.thumb }}"
+  data-count="{{ city.count }}"
+>
+  {% if city.thumb %}
+  <div class="card__media">
+    <img src="{{ city.thumb }}" alt="{{ city.name }}" loading="lazy" decoding="async"{{ city.image_attrs|xmlattr }}>
+    <span class="city_badge">{{ city.count }}</span>
+  </div>
+  {% endif %}
+  <div class="city_cell_body">
+    <div class="card__title">{{ city.name }}</div>
+  </div>
+</a>

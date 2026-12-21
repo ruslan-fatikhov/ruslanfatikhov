@@ -1,0 +1,190 @@
+{
+  "ru": {
+    "nav": {
+      "services": "Сервисы",
+      "cities": "Cities",
+      "products": "Products",
+      "collections": "Collections",
+      "menu": "Меню",
+      "search": "Поиск",
+      "primary": "Основная навигация",
+      "home": "Главная",
+      "about": "Обо мне",
+      "mountains": "Горы",
+      "books": "Книги",
+      "projects": "Проекты",
+      "cv": "Резюме"
+    },
+    "buttons": {
+      "show_more": "Показать ещё",
+      "close": "Закрыть",
+      "download": "Скачать",
+      "home": "На главную"
+    },
+    "labels": {
+      "cities": "Города",
+      "list": "Список",
+      "map": "Карта",
+      "photos": "фото",
+      "language": "Язык",
+      "theme": "Тема",
+      "home": "На главную",
+      "view_image": "Просмотр изображения",
+      "close_image": "Закрыть изображение",
+      "previous_image": "Предыдущее изображение",
+      "next_image": "Следующее изображение",
+      "photo": "Фото",
+      "favorite": "Избранное",
+      "search_query": "Введите запрос",
+      "search_articles": "Поиск",
+      "open_image": "Открыть изображение: {name}",
+      "peaks": "Вершин: {count}",
+      "routes": "Маршрутов: {count}",
+      "hide": "Скрыть",
+      "show": "Показать",
+      "fit_route": "К маршруту",
+      "elevation_unit": "м"
+    },
+    "theme": {
+      "light": "Светлая",
+      "dark": "Тёмная"
+    },
+    "language": {
+      "ru": "Рус",
+      "en": "Eng"
+    },
+    "placeholders": {
+      "search": "Поиск"
+    },
+    "errors": {
+      "not_found": "Страница не найдена",
+      "map_failed": "Не удалось загрузить карту горной активности.",
+      "search_failed": "Не удалось загрузить поиск. Попробуйте ещё раз.",
+      "photos_failed": "Не удалось загрузить фотографии города."
+    },
+    "home": {},
+    "kazan_tram": {
+      "title": "Схема казанских трамваев",
+      "concept": "концепт",
+      "download": "Скачать",
+      "about_title": "Что это за схема?",
+      "about": "Летом 2022 года я начал читать книгу Ильи Бирмана «Дизайн транспортных схем». Во время чтения я решил сделать схему казанских трамваев. Я изучил правила построения таких схем, проанализировал маршруты города и нарисовал прототип. Постепенно добавлял точки интереса и переходы на метро. После долгой работы я завершил схему казанских трамваев. Результат превзошёл все мои ожидания.",
+      "author_title": "Автор",
+      "author_name": "Руслан Фатихов",
+      "author_bio": "Привет! Я дизайнер из Татарстана. Я люблю красивые, понятные схемы и хороший городской транспорт.",
+      "license": "Использование схемы в коммерческих целях не разрешается. По вопросам лицензирования или сотрудничества свяжитесь со мной",
+      "email_link": "по почте"
+    },
+    "pages": {
+      "books": "Книги",
+      "collections": "Коллекции",
+      "collections_empty": "Коллекции пока не добавлены",
+      "collections_hint": "Публичный каталог появится после наполнения через админку.",
+      "collection_empty": "В этой коллекции пока нет объектов",
+      "item_fields_empty": "Для этого объекта дополнительные поля пока не заполнены.",
+      "mountains": "Горы",
+      "mountains_description": "Покорённые вершины и сохранённые GPX-маршруты.",
+      "mountains_empty": "Пока нет сохранённых вершин или GPX-маршрутов.",
+      "map_loading": "Карта загружается.",
+      "map_deferred": "Карта загрузится при просмотре.",
+      "toc": "Навигация"
+    },
+    "status": {
+      "photos_loading": "Загружаем фотографии..."
+    }
+  },
+  "en": {
+    "nav": {
+      "services": "Services",
+      "cities": "Cities",
+      "products": "Products",
+      "collections": "Collections",
+      "menu": "Menu",
+      "search": "Search",
+      "primary": "Main navigation",
+      "home": "Home",
+      "about": "About me",
+      "mountains": "Mountains",
+      "books": "Books",
+      "projects": "Projects",
+      "cv": "CV"
+    },
+    "buttons": {
+      "show_more": "Show more",
+      "close": "Close",
+      "download": "Download",
+      "home": "Back home"
+    },
+    "labels": {
+      "cities": "Cities",
+      "list": "List",
+      "map": "Map",
+      "photos": "photos",
+      "language": "Language",
+      "theme": "Theme",
+      "home": "Back home",
+      "view_image": "View image",
+      "close_image": "Close image",
+      "previous_image": "Previous image",
+      "next_image": "Next image",
+      "photo": "Photo",
+      "favorite": "Favorite",
+      "search_query": "",
+      "search_articles": "Search",
+      "open_image": "Open image: {name}",
+      "peaks": "Peaks: {count}",
+      "routes": "Routes: {count}",
+      "hide": "Hide",
+      "show": "Show",
+      "fit_route": "Go to route",
+      "elevation_unit": "m"
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": {
+      "ru": "Rus",
+      "en": "Eng"
+    },
+    "placeholders": {
+      "search": "Search articles"
+    },
+    "errors": {
+      "not_found": "Page not found",
+      "map_failed": "Could not load the mountain activity map.",
+      "search_failed": "Could not load search. Please try again.",
+      "photos_failed": "Could not load city photos."
+    },
+    "home": {},
+    "kazan_tram": {
+      "title": "Kazan tram map",
+      "concept": "concept",
+      "download": "Download",
+      "about_title": "What is this map?",
+      "about": "In the summer of 2022, I started reading Ilya Birman’s book «Design of transport maps». As a personal project, I decided to create a map of Kazan’s trams. I studied the principles of transit-map design, analysed the city routes and drew a prototype. Gradually, I added points of interest and metro connections. After a long process, I completed the Kazan tram map. The result exceeded all my expectations.",
+      "author_title": "Author",
+      "author_name": "Ruslan Fatikhov",
+      "author_bio": "Hi! I’m a designer from Tatarstan. I love beautiful, clear maps and good public transport.",
+      "license": "Commercial use of this map is not permitted. For licensing or collaboration inquiries, contact me",
+      "email_link": "by email"
+    },
+    "pages": {
+      "books": "Books",
+      "collections": "Collections",
+      "collections_empty": "No collections yet",
+      "collections_hint": "The public catalogue will appear once collections are added.",
+      "collection_empty": "There are no items in this collection yet",
+      "item_fields_empty": "No additional details have been added for this item.",
+      "mountains": "Mountains",
+      "mountains_description": "Summited peaks and saved GPX routes.",
+      "mountains_empty": "No saved peaks or GPX routes yet.",
+      "map_loading": "Loading map.",
+      "map_deferred": "The map will load when viewed.",
+      "toc": "Contents"
+    },
+    "status": {
+      "photos_loading": "Loading photos..."
+    }
+  }
+}

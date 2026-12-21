@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block extra_css %}<link rel="stylesheet" href="{{ asset_url('css/mountains.css') }}">{% endblock %}
+{% block content %}
+<article class="mountain-peak">
+  <a class="button" href="/mountains">← {{ t.pages.mountains }}</a>
+  {% if peak.image %}<img class="mountain-peak__image" src="{{ asset_url(peak.image) }}" alt="{{ peak.name }}">{% endif %}
+  <h1>{{ peak.name }}</h1>
+  {% if peak.elevation is not none %}<p class="mountain-peak__elevation">{{ peak.elevation|round|int }} {{ t.labels.elevation_unit }}</p>{% endif %}
+  {% if peak.summitedAt %}<p>{{ peak.summitedAt }}</p>{% endif %}
+  {% if peak.description %}<p class="mountain-peak__description">{{ peak.description }}</p>{% endif %}
+</article>
+{% endblock %}

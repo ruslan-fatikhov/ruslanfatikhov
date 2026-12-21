@@ -1,0 +1,19 @@
+{% macro sheet(root_hook, close_hook, title_id, title='', meta_hook='', opened=false) %}
+<div class="sheet" {{ root_hook }} role="dialog" aria-modal="true" aria-labelledby="{{ title_id }}"{% if opened %} data-open="true"{% endif %} hidden>
+  <button class="sheet__backdrop" type="button" {{ close_hook }} tabindex="-1" aria-label="{{ t.buttons.close }}"></button>
+  <div class="sheet__panel">
+    <div class="sheet__header">
+      <div>
+        <h2 class="sheet__title" id="{{ title_id }}">{{ title }}</h2>
+        {% if meta_hook %}<div class="sheet__meta" {{ meta_hook }}></div>{% endif %}
+      </div>
+      <button class="btn_icon sheet__close" type="button" {{ close_hook }} aria-label="{{ t.buttons.close }}">
+        <span class="allo-icon" aria-hidden="true">&#x2715;</span>
+      </button>
+    </div>
+    <div class="sheet__content">
+      {{ caller() }}
+    </div>
+  </div>
+</div>
+{% endmacro %}

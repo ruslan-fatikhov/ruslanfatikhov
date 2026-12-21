@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="pl3 pr3">
+  <h1 class="mt4">{{ t.pages.books }}</h1>
+
+  {% for year_block in years %}
+    <div class="mb6">
+      <h2 class="book_year">{{ year_block.year }}</h2>
+
+      <div class="book_stack">
+        {% for book in year_block.books %}
+          <article class="book">
+            <img src="{{ asset_url(book.cover_path) }}"{{ image_attributes(book.cover_path, "auto, 180px")|xmlattr }} alt="{{ book.title }}" loading="lazy" decoding="async">
+            <p class="mb1"><strong>{{ book.title }}</strong></p>
+            <p>{{ book.author }}</p>
+            {% if book.fav %}
+              <span class="allo-icon allo-icon--favorite" role="img" aria-label="{{ t.labels.favorite }}">&#x2605;</span>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}
